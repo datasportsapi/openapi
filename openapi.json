@@ -3,7 +3,7 @@
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "info": {
     "title": "DataSportsAPI",
-    "version": "2026-11-28",
+    "version": "2026-11-29",
     "summary": "Real-time sports data over REST for 25 sports — scores, schedules, lineups, match statistics, tables, and team, player and league profiles.",
     "description": "One consistent JSON contract for 25 sports: fixtures and live scores, lineups and statistics, standings, plus teams, players and leagues, delivered in real time over REST, WebSocket and webhooks, with an MCP server for AI assistants.\n\nSuccessful responses use a `{ data, meta? }` envelope; failures return `{ error: { code, message } }` under a matching HTTP status. All ids are DataSportsAPI ids. Each component schema documents its fields, units and enum values, as does the data model (https://datasportsapi.com/markdown/reference.md). The WebSocket stream, webhooks and widgets are documented at https://datasportsapi.com/docs/.\n\nAvailability: live. The Free plan allows 100 requests a day.",
     "contact": {
@@ -693,7 +693,7 @@
           "livescores"
         ],
         "summary": "Live wire",
-        "description": "Recent moments from the livescores channel, newest first, reaching back 7 days: score changes of any kind (goals, baskets, sets and runs, including corrections that lowered a score), red cards, kick-offs, period starts, breaks and final whistles. Every moment carries the score and status as they stood just after it, plus the ids and names of both sides, which is enough to fill a ticker before the WebSocket has delivered anything, or to show a client what happened while it was away for longer than replay covers. Each moment has exactly one kind, the first that fits in the order score, redCard, finished, break, kickoff, period. Available since 2026-11-16.\n\n**Note:** Nothing older than 7 days is kept. The moments are recorded from the same changes the livescores channel publishes, as we publish them, and at is that publication time. To combine them with live deltas, match on fixtureId + kind + score.\n\n**Plans:** Business and up; other plans receive 403 endpoint_not_in_plan.",
+        "description": "Recent moments from the livescores channel, newest first, reaching back 7 days: score changes of any kind (goals, baskets, sets and runs, including corrections that lowered a score), red cards, kick-offs, period starts, breaks and final whistles. Every moment carries the score and status as they stood just after it, plus the ids and names of both sides, which is enough to fill a ticker before the WebSocket has delivered anything, or to show a client what happened while it was away for longer than replay covers. Each moment has exactly one kind, the first that fits in the order score, redCard, finished, break, kickoff, period. Each moment is stored once: one that repeats the fixture’s previous moment exactly is skipped, though a red card is always kept (since 2026-11-29). Available since 2026-11-16.\n\n**Note:** Nothing older than 7 days is kept. The moments are recorded from the same changes the livescores channel publishes, as we publish them, and at is that publication time. To combine them with live deltas, match on fixtureId + kind + score.\n\n**Plans:** Business and up; other plans receive 403 endpoint_not_in_plan.",
         "x-plans": [
           "business",
           "enterprise"
@@ -944,7 +944,7 @@
           "fixtures"
         ],
         "summary": "Fixtures by date",
-        "description": "Fixtures starting on one UTC date, for a single league, one category (country, region or tour, all its leagues at once), one country in a sport, a whole sport paged ten leagues at a time by league rank, or, with no sport, league or category at all, all sports at once (since 2026-11-24), sport after sport in a set order and each sport's leagues in the order of its own day list, ten leagues per page counted across sports, paged by cursor.\n\n**Note:** Need a single country’s schedule, amateur and youth competitions included? Pass category= (take the id from that day’s /v2/fixtures/counts?sport= or from /v2/categories), or combine sport= with country=; either returns everything in one request rather than paging through the sport. To read a whole sport, or every sport, follow meta.nextCursor: send it back as cursor= until it comes back null. The cursor remembers which leagues you already have, so a league the source adds or moves between two reads can neither repeat a fixture nor drop one, as page offsets could; every page but the last holds 10 leagues that have fixtures that day, and added up, the pages agree with what /v2/fixtures/counts reports for the same sport and day. A busy day of every sport runs to a few hundred pages; /v2/fixtures/summary walks the same day in short rows, 50 leagues a page. Pass tz to read a local day instead of the UTC one. A Test or any other multi-day cricket match is listed on every day it is played, once per day (since 2026-11-24), from its start up to the day in its endTime; since 2026-11-26 a match the source has closed no longer turns up in the following day's list. A match the source forgot to close shows here with its in-play status and stale: true; /v2/livescores and the WebSocket drop it. The set of fixtures for a date is cached — for minutes on today and future dates, for hours on past dates, and permanently once every fixture has finished — whereas the status, score and clock of a live fixture are accurate to the second (see Update times). If you need a live feed, /v2/livescores or the WebSocket is the better fit.\n\n**Plans:** Every plan, Free included.",
+        "description": "Fixtures starting on one UTC date, for a single league, one category (country, region or tour, all its leagues at once), one country in a sport, a whole sport paged ten leagues at a time by league rank, or, with no sport, league or category at all, all sports at once (since 2026-11-24), sport after sport in a set order and each sport's leagues in the order of its own day list, ten leagues per page counted across sports, paged by cursor.\n\n**Note:** Need a single country’s schedule, amateur and youth competitions included? Pass category= (take the id from that day’s /v2/fixtures/counts?sport= or from /v2/categories), or combine sport= with country=; either returns everything in one request rather than paging through the sport. To read a whole sport, or every sport, follow meta.nextCursor: send it back as cursor= until it comes back null. The cursor remembers which leagues you already have, so a league the source adds or moves between two reads can neither repeat a fixture nor drop one, as page offsets could; each fixture appears once per response, too: a fixture the source has moved to another league stays in the old league’s list until that list is read again, and the copy from the list read most recently is the one you get (since 2026-11-29); every page but the last holds 10 leagues that have fixtures that day, and added up, the pages agree with what /v2/fixtures/counts reports for the same sport and day. A busy day of every sport runs to a few hundred pages; /v2/fixtures/summary walks the same day in short rows, 50 leagues a page. Pass tz to read a local day instead of the UTC one. A Test or any other multi-day cricket match is listed on every day it is played, once per day (since 2026-11-24), from its start up to the day in its endTime; since 2026-11-26 a match the source has closed no longer turns up in the following day's list. A match the source forgot to close shows here with its in-play status and stale: true; /v2/livescores and the WebSocket drop it. The set of fixtures for a date is cached — for minutes on today and future dates, for hours on past dates, and permanently once every fixture has finished — whereas the status, score and clock of a live fixture are accurate to the second (see Update times). If you need a live feed, /v2/livescores or the WebSocket is the better fit.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -1037,7 +1037,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "only when sport is the sole filter: page index 0–99 (defaults to 0), each page covering 10 leagues. A league with no fixture that day can leave a page short or even empty; cursor does not",
+            "description": "only when sport is the sole filter: page index 0–99 (defaults to 0), each page covering 10 leagues. A league with no fixture that day can leave a page short or even empty, and numbered paging ends at page 99, that is 1,000 leagues, fewer than a busy football day holds; cursor has neither limit and gets to the last league of any day",
             "schema": {
               "type": "integer",
               "minimum": 0,
@@ -1607,7 +1607,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "only with sport as the sole filter: page index 0–99, 50 leagues a page",
+            "description": "only with sport as the sole filter: page index 0–99, 50 leagues a page; paging by cursor has no such cap and gets to the end of any day",
             "schema": {
               "type": "integer",
               "minimum": 0,
@@ -2477,7 +2477,7 @@
           "fixtures"
         ],
         "summary": "Lineups",
-        "description": "Team lineups and formations plus unavailable players and the coaching staff named alongside them, with every player carrying a match rating and statistics.\n\n**Note:** How much you get depends on the fixture: top leagues come with lineups plus per-player ratings and statistics, while many youth, amateur and friendly matches never receive any. Player statistics reuse the team-statistics keys wherever the meaning matches (passes, accuratePasses, shotsOnGoal, tackles, …; bigChancesCreated counts big chances the player set up for a teammate). Each …Percentage field is a share from 0 to 100, with one exception: basketball’s trueShootingPercentage can exceed 100 (for example a handful of free throws plus a three). Players who did not take part have rating and statistics set to null; avgRating (football) holds the player’s season average and is filled mainly before and around kick-off. The profile fields heightCm, dateOfBirth, country and marketValue mirror the player’s profile (/v2/players/{id}) and are null when the source has no value — common in predicted lineups — with marketValue largely limited to football. Preferred foot is missing because the lineups we receive lack it; the profile and the squad have it. position is a sport-dependent word (G means goalkeeper in football, goalie in ice hockey and guard in basketball), while positionCode retains the source’s letter. Ice hockey and American football use player keys of their own: goals, assists and points split into power-play, even-strength and short-handed, the goalie’s saves and shots faced broken down by strength, and on the gridiron passing, rushing, receiving, defence, fumbles, kick and punt returns, kicking and punting — the reference’s Player match statistic keys explains each one. supportStaff holds the coaches the source attaches to a side, each with our id, name, role and country (cricket names a head coach plus batting and bowling coaches); other sports return []. A fixture without lineups (so far) answers 200 with confirmed: false and both sides empty; only an unknown id gets 404. While a match is live, the data is refreshed every few seconds. Since 2026-11-23 some players carry extra statistics keys from a box score captured live: NBA games (pointsFastBreak, pointsInPaint, pointsFromTurnovers, foulsDrawn) and football matches the live tracker follows, such as MLS and Champions League games (injuries, cornerKicks, and a goalkeeper’s shotsFaced and cleanSheet).\n\n**Plans:** Every plan, Free included.",
+        "description": "Team lineups and formations plus unavailable players and the coaching staff named alongside them, with every player carrying a match rating and statistics.\n\n**Note:** How much you get depends on the fixture: top leagues come with lineups plus per-player ratings and statistics, while many youth, amateur and friendly matches never receive any. Player statistics reuse the team-statistics keys wherever the meaning matches (passes, accuratePasses, shotsOnGoal, tackles, …; bigChancesCreated counts big chances the player set up for a teammate). Each …Percentage field is a share from 0 to 100, with one exception: basketball’s trueShootingPercentage can exceed 100 (for example a handful of free throws plus a three). Players who did not take part have rating and statistics set to null; avgRating (football) holds the player’s season average and is filled mainly before and around kick-off. The profile fields heightCm, dateOfBirth, country and marketValue mirror the player’s profile (/v2/players/{id}) and are null when the source has no value — common in predicted lineups — with marketValue largely limited to football. Preferred foot is missing because the lineups we receive lack it; the profile and the squad have it. position is a sport-dependent word (G means goalkeeper in football, goalie in ice hockey and guard in basketball), while positionCode retains the source’s letter. Ice hockey and American football use player keys of their own: goals, assists and points split into power-play, even-strength and short-handed, the goalie’s saves and shots faced broken down by strength, and on the gridiron passing, rushing, receiving, defence, fumbles, kick and punt returns, kicking and punting — the reference’s Player match statistic keys explains each one. supportStaff holds the coaches the source attaches to a side, each with our id, name, role and country (cricket names a head coach plus batting and bowling coaches); other sports return []. A fixture without lineups (so far) answers 200 with confirmed: false and both sides empty; only an unknown id gets 404. Once the match is under way and each side lists a starter, confirmed is true whatever the source says, which matters for rugby, whose lineups the source never confirms. While a match is live, the data is refreshed every few seconds. Since 2026-11-23 some players carry extra statistics keys from a box score captured live: NBA games (pointsFastBreak, pointsInPaint, pointsFromTurnovers, foulsDrawn) and football matches the live tracker follows, such as MLS and Champions League games (injuries, cornerKicks, and a goalkeeper’s shotsFaced and cleanSheet).\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -4443,7 +4443,7 @@
           "fixtures"
         ],
         "summary": "Pre-match form",
-        "description": "Pre-match form for both teams in this fixture’s competition: recent results (oldest first), table position, the numeric table figure (points in football; wins, draws and losses in W-L / W-D-L sports) and average rating. Each team’s latest matches across all competitions are on /v2/fixtures/{id}/team-form.\n\n**Note:** Provided for covered leagues, both before and after the match. results mirrors the competition’s own form guide, in which an ice-hockey loss in overtime or a shoot-out (OTL at the source) counts as a loss. A side for which the source has no form guide is null — always so in tennis, where /team-form still lists the recent matches; 404 is returned only for ids that do not exist.\n\n**Plans:** Every plan, Free included.",
+        "description": "Pre-match form for both teams in this fixture’s competition: recent results (oldest first), table position, the numeric table figure (points in football; wins, draws and losses in W-L / W-D-L sports) and average rating. Each team’s latest matches across all competitions are on /v2/fixtures/{id}/team-form.\n\n**Note:** Provided for covered leagues, both before and after the match. results mirrors the competition’s own form guide, in which an ice-hockey loss in overtime or a shoot-out (OTL at the source) counts as a loss. A side for which the source has no form guide is null — always so in tennis, where /team-form still lists the recent matches; 404 is returned only for ids that do not exist. points can go below zero when a deduction has left a side with a negative total (since 2026-11-29).\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -17258,7 +17258,7 @@
           "leagues"
         ],
         "summary": "League",
-        "description": "A league’s profile: tier (level in the national pyramid), gender, reigning champion and its title count, clubs with the most titles, the divisions above and below, the competitions the source links to it (relatedLeagues: a pre-season, a postseason, a sister event), and when the current season starts and ends. The category field reflects how our data source groups leagues — by country, by region (e.g. International), by tour (e.g. ATP) or by esports title; country is populated only for categories that are countries.\n\n**Plans:** Every plan, Free included.",
+        "description": "A league’s profile: tier (level in the national pyramid), gender, reigning champion and its title count, clubs with the most titles, the divisions above and below, the competitions the source links to it (relatedLeagues: a pre-season, a postseason, a sister event), and when the current season starts and ends. The category field reflects how our data source groups leagues — by country, by region (e.g. International), by tour (e.g. ATP) or by esports title; country is populated only for categories that are countries.\n\n**Note:** Since 2026-11-29 the id can also belong to a single event the source has no league for, namely the league that such an event’s fixtures now carry: this endpoint returns its profile, with the priority of its fixtures, while its seasons, standings and the other league endpoints answer 404.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -32589,7 +32589,7 @@
                 "type": "null"
               }
             ],
-            "description": "Competition the fixture belongs to. It is null if the source places the fixture in a competition that has no matching league (observed in minor regional football, e.g. South Africa’s National Second Division on 2026-10-23); in that case season and round are null as well."
+            "description": "Competition the fixture belongs to. Since 2026-11-29 a one-off event that the source runs without a league (tennis exhibitions such as \"Exhibition Games\" or \"Match for Africa\", category \"Exhibition\", and some minor regional football) comes with a league made from that event: an id, name, category and priority of its own, and image null. /v2/leagues/{id} returns its profile; seasons, standings and every other league endpoint give 404 for it, because the source keeps none. season and round stay null where the source has none. league is null only for a fixture that the source files under no competition at all."
           },
           "season": {
             "anyOf": [
@@ -32687,7 +32687,7 @@
                 "type": "null"
               }
             ],
-            "description": "Where inside the season the source places the match, if that is somewhere below the league: a qualifier (\"UK Championship Qualifiers 2026\"), a stage like the playoffs (\"NWSL, Playoffs\") or a fight card. For a one-off tournament that has no league (league null) it carries the tournament’s name (since 2026-11-24). Null when the match sits straight under its league. It is text to show, not a key to match on; fixtures stored before it existed read null until they are fetched again. Available since 2026-11-23."
+            "description": "Where inside the season the source places the match, if that is somewhere below the league: a qualifier (\"UK Championship Qualifiers 2026\"), a stage like the playoffs (\"NWSL, Playoffs\") or a fight card; for a one-off tournament the source gives no id to make a league from, the tournament’s name. Null when the match sits straight under its league, and, since 2026-11-29, for a one-off competition that now arrives as a league of its own (league.name holds the name that sat here from 2026-11-24). It is text to show, not a key to match on; fixtures stored before it existed read null until they are fetched again. Available since 2026-11-23."
           },
           "home": {
             "anyOf": [
@@ -33168,7 +33168,7 @@
           },
           "stale": {
             "type": "boolean",
-            "description": "true for a match the source shows as running although it has gone quiet: no change in 45 minutes, and kick-off longer ago than any match in that sport could take. Such a match is already missing from /v2/livescores and the WebSocket; the date, league, team and fixture endpoints still report the source's status, with this flag set, so treat it as finished rather than live. false otherwise. Available since 2026-11-23."
+            "description": "true for a match the source shows as running although it has gone quiet: no change in 45 minutes, and kick-off longer ago than any match in that sport could take. Football adds a second case (since 2026-11-29): 60 minutes without any change at half-time, while waiting for extra time or during the extra-time interval. Status and score are left exactly as the source reports them, and the flag drops again with the next change. Such a match is already missing from /v2/livescores and the WebSocket; the date, league, team and fixture endpoints still report the source's status, with this flag set, so treat it as finished rather than live. false otherwise. Available since 2026-11-23."
           },
           "awarded": {
             "anyOf": [
@@ -33860,7 +33860,7 @@
       },
       "Clock": {
         "type": "object",
-        "description": "Timing data for a match. Running clocks (football, rugby, …): compute elapsed = periodOffsetSeconds + (now − periodStartedAt) and minute = floor(elapsed / 60) + 1; once periodEndSeconds is passed, display periodEndSeconds / 60 followed by \"+\" and the extra minutes. This applies only while status.phase is inprogress. Stop clocks (basketball, handball, ice hockey, …): playedSeconds is the value at playedAt and advances only while `running` is true. Tennis, table tennis, badminton and esports (set / map sports) carry only `periodStartedAt` (start of the current set or map), and only if the source sends it — the clock as a whole is frequently null. A field is null whenever the source does not provide it for that sport; the entire clock is null when no clock exists and after the match ends. Lists other than /fixtures/{id} may include fewer clock fields (static values such as periodLengthSeconds can be null there).",
+        "description": "Timing data for a match. Running clocks (football, rugby, …): compute elapsed = periodOffsetSeconds + (now − periodStartedAt) and minute = floor(elapsed / 60) + 1; once periodEndSeconds is passed, display periodEndSeconds / 60 followed by \"+\" and the extra minutes. This applies only while status.phase is inprogress. Stop clocks (basketball, handball, ice hockey, …): playedSeconds is the value at playedAt and advances only while `running` is true. Tennis, table tennis, badminton and esports (set / map sports) carry only `periodStartedAt` (start of the current set or map), and only if the source sends it — the clock as a whole is frequently null. A field is null whenever the source does not provide it for that sport, unless the rules of the sport settle it: bandy, always two halves of 45 minutes, has periodCount, periodLengthSeconds, periodOffsetSeconds and periodEndSeconds filled in (since 2026-11-29). The entire clock is null when no clock exists and after the match ends. Lists other than /fixtures/{id} may include fewer clock fields (static values such as periodLengthSeconds can be null there). Just after a new period begins, playedSeconds and playedAt may still hold the last reading of the period before, until the source reports the new one (in rugby for some 30 seconds, seen 2026-11-29); over that gap work from periodStartedAt instead: elapsed = periodOffsetSeconds (if that is null, (period − 1) × periodLengthSeconds) + (now − periodStartedAt).",
         "properties": {
           "periodStartedAt": {
             "anyOf": [
@@ -34020,7 +34020,7 @@
                 "type": "null"
               }
             ],
-            "description": "End time of the latest completed period. During a break (half-time, between periods) this marks when the break started, so the break has lasted now − lastPeriodEndedAt. Used with football-style running clocks; null if the source sends nothing (before the first break, in other sports, or for data stored before 2026-11-04). Available since 2026-11-04."
+            "description": "End time of the latest completed period. During a break (half-time, between periods) this marks when the break started, so the break has lasted now − lastPeriodEndedAt. Used with football-style running clocks. Bandy (2×45), rugby, ice hockey and handball get it too: their source moves the period start to the start of the break and never reports a period end, so here it is the moment the break began, and it goes back to null when play restarts (rugby, ice hockey and handball since 2026-11-29). null if the source sends nothing (before the first break, in other sports, or for data stored before 2026-11-04). Available since 2026-11-04."
           }
         },
         "required": [
@@ -35699,7 +35699,7 @@
                 "type": "null"
               }
             ],
-            "description": "The source’s prominence ranking for the competition, handy for ordering leagues: a higher value means a bigger competition (for example 719 for the Champions League, 704 for the Premier League, 702 for LaLiga, 519 for Primeira Liga), and 0 means unranked. It is filled only where the source supplies it: on the league embedded in a fixture and in the /v2/fixtures?date&sport day lists. Everywhere else — league profiles, directories, search — it is null, as it is on rows saved before 2026-11-04. Available since 2026-11-04."
+            "description": "The source’s prominence ranking for the competition, handy for ordering leagues: a higher value means a bigger competition (for example 719 for the Champions League, 704 for the Premier League, 702 for LaLiga, 519 for Primeira Liga), and 0 means unranked. It is filled only where the source supplies it: on the league embedded in a fixture and in the /v2/fixtures?date&sport day lists. Everywhere else — league profiles, directories, search — it is null, as it is on rows saved before 2026-11-04. One exception: a one-off event that now has a league made for it keeps, on that league’s profile, the figure shown on its fixtures. Available since 2026-11-04."
           }
         },
         "required": [
@@ -37201,7 +37201,7 @@
         "properties": {
           "confirmed": {
             "type": "boolean",
-            "description": "True when the official lineups have been released; false means they are predicted or not yet published."
+            "description": "True when the official lineups have been released; false means they are predicted or not yet published. It also turns true once the match has begun and both sides list at least one starter, because those are then the lineups that took the field, whatever flag the source keeps (the source never marks rugby lineups as confirmed, not even after the final whistle)."
           },
           "home": {
             "$ref": "#/components/schemas/TeamLineup",
@@ -38602,14 +38602,14 @@
             "anyOf": [
               {
                 "type": "integer",
-                "minimum": 0,
+                "minimum": -9007199254740991,
                 "maximum": 9007199254740991
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Points in the table before the fixture, for competitions whose standings use points (football, ice hockey, handball, rugby, …); null otherwise."
+            "description": "Points in the table before the fixture, for competitions whose standings use points (football, ice hockey, handball, rugby, …); null otherwise. Can be negative when a points deduction has taken the side below zero (since 2026-11-29)."
           },
           "wins": {
             "anyOf": [
@@ -45327,7 +45327,7 @@
                 "type": "null"
               }
             ],
-            "description": "Competition the fixture belongs to. Null if our data source places the fixture in a competition without a matching league — seen on 2026-10-23 in minor regional football, e.g. South Africa’s National Second Division; in that case season and round are null as well."
+            "description": "Competition the fixture belongs to. Since 2026-11-29 a one-off event that the source runs without a league (tennis exhibitions such as \"Exhibition Games\" or \"Match for Africa\", category \"Exhibition\", and some minor regional football) comes with a league made from that event: an id, name, category and priority of its own, and image null. /v2/leagues/{id} returns its profile; seasons, standings and every other league endpoint give 404 for it, because the source keeps none. season and round stay null where the source has none. league is null only for a fixture that the source files under no competition at all."
           },
           "season": {
             "anyOf": [
@@ -45425,7 +45425,7 @@
                 "type": "null"
               }
             ],
-            "description": "Where inside the season the source places the match, if that is somewhere below the league: a qualifier (\"UK Championship Qualifiers 2026\"), a stage like the playoffs (\"NWSL, Playoffs\") or a fight card. For a one-off tournament that has no league (league null) it carries the tournament’s name (since 2026-11-24). Null when the match sits straight under its league. It is text to show, not a key to match on; fixtures stored before it existed read null until they are fetched again. Available since 2026-11-23."
+            "description": "Where inside the season the source places the match, if that is somewhere below the league: a qualifier (\"UK Championship Qualifiers 2026\"), a stage like the playoffs (\"NWSL, Playoffs\") or a fight card; for a one-off tournament the source gives no id to make a league from, the tournament’s name. Null when the match sits straight under its league, and, since 2026-11-29, for a one-off competition that now arrives as a league of its own (league.name holds the name that sat here from 2026-11-24). It is text to show, not a key to match on; fixtures stored before it existed read null until they are fetched again. Available since 2026-11-23."
           },
           "home": {
             "anyOf": [
@@ -45906,7 +45906,7 @@
           },
           "stale": {
             "type": "boolean",
-            "description": "true for a match the source shows as running although it has gone quiet: no change in 45 minutes, and kick-off longer ago than any match in that sport could take. Such a match is already missing from /v2/livescores and the WebSocket; the date, league, team and fixture endpoints still report the source's status, with this flag set, so treat it as finished rather than live. false otherwise. Available since 2026-11-23."
+            "description": "true for a match the source shows as running although it has gone quiet: no change in 45 minutes, and kick-off longer ago than any match in that sport could take. Football adds a second case (since 2026-11-29): 60 minutes without any change at half-time, while waiting for extra time or during the extra-time interval. Status and score are left exactly as the source reports them, and the flag drops again with the next change. Such a match is already missing from /v2/livescores and the WebSocket; the date, league, team and fixture endpoints still report the source's status, with this flag set, so treat it as finished rather than live. false otherwise. Available since 2026-11-23."
           },
           "awarded": {
             "anyOf": [
@@ -47592,7 +47592,7 @@
                 "type": "null"
               }
             ],
-            "description": "Lap count according to our data source."
+            "description": "Lap count according to our data source. A figure the session cannot have produced (more than its scheduled laps, or than the laps run, plus 2 to allow for overtime) gives way to the row’s last valid count, or to null if there is none yet; the source sends such numbers for a moment now and then (229 to 342 in a MotoGP race of 27 laps, 2026-11-29). While the session is running a count never drops by one lap: the source takes a lap off a car for a few seconds when it gets lapped, which `lapsBehind` reports instead. After the session ends you get the source’s numbers unchanged. This handling applies since 2026-11-29."
           },
           "lapsBehind": {
             "anyOf": [
@@ -48987,7 +48987,7 @@
                 "type": "null"
               }
             ],
-            "description": "Our data source’s prominence score for the competition, handy for sorting leagues: a higher value means a bigger competition (for example 719 for the Champions League, 704 for the Premier League, 702 for LaLiga, 519 for Primeira Liga), and 0 means unranked. It is filled only where the source supplies it: on the league embedded in a fixture and in the /v2/fixtures?date&sport day lists. Everywhere else — league profiles, directories, search — it is null, as it is on rows saved before 2026-11-04. Available since 2026-11-04."
+            "description": "Our data source’s prominence score for the competition, handy for sorting leagues: a higher value means a bigger competition (for example 719 for the Champions League, 704 for the Premier League, 702 for LaLiga, 519 for Primeira Liga), and 0 means unranked. It is filled only where the source supplies it: on the league embedded in a fixture and in the /v2/fixtures?date&sport day lists. Everywhere else — league profiles, directories, search — it is null, as it is on rows saved before 2026-11-04. One exception: a one-off event that now has a league made for it keeps, on that league’s profile, the figure shown on its fixtures. Available since 2026-11-04."
           },
           "tier": {
             "anyOf": [
@@ -56985,7 +56985,7 @@
       },
       "LiveWireEvent": {
         "type": "object",
-        "description": "What the `livescores` channel published, one change at a time, stored for 7 days: goals and other score changes, red cards, kick-offs, period starts, breaks and final whistles. Each comes with the score and status that followed it and both sides’ names, so a ticker has something to show before its socket delivers a frame.",
+        "description": "What the `livescores` channel published, one change at a time, stored for 7 days: goals and other score changes, red cards, kick-offs, period starts, breaks and final whistles. Each comes with the score and status that followed it and both sides’ names, so a ticker has something to show before its socket delivers a frame. Each moment is stored once: one that repeats the fixture’s previous moment exactly is skipped, though a red card is always kept (since 2026-11-29).",
         "properties": {
           "fixtureId": {
             "type": "integer",
@@ -57298,7 +57298,7 @@
       },
       "TrackedEvent": {
         "type": "object",
-        "description": "One entry of the tracked play-by-play, with where it happened (football, tennis, basketball). Tennis and football are delivered live — football roughly 9 seconds after the moment (about 15 at most) for goals, shots, cards, substitutions, set pieces and the flow of play, while passes and most of the detail follow in the post-match read. Basketball events mostly come later, with the post-match read of the data.",
+        "description": "One entry of the tracked play-by-play, with where it happened (football, tennis, basketball). Tennis and football are delivered live — football roughly 9 seconds after the moment (about 15 at most) for goals, shots, cards, substitutions, set pieces and the flow of play, while passes and most of the detail follow in the post-match read. Basketball events mostly come later, with the post-match read of the data. Duplicates are dropped: when the source resends an event with the same content and time under a new id, only the first copy is kept (since 2026-11-29).",
         "properties": {
           "key": {
             "type": "string",
@@ -57618,7 +57618,7 @@
       },
       "TimelineEvent": {
         "type": "object",
-        "description": "One entry of a match timeline in basketball, ice hockey or darts, since 2026-11-23 football and tennis, since 2026-11-24 table tennis and American football, and since 2026-11-27 baseball: shots with where they were taken, saves, penalties, goals, set pieces and periods, and in darts each dart and each visit. Live since 2026-11-13, roughly 5 seconds after the moment (football and tennis about 1–2 seconds; also pushed as timelineEvent frames on tracking:{id}); the source can still revise or withdraw an event afterwards. Events the source withdrew are not included, and since 2026-11-28 neither is a football goal that VAR ruled out, even though the source still lists it. Football and tennis timelines exist only for matches captured live.",
+        "description": "One entry of a match timeline in basketball, ice hockey or darts, since 2026-11-23 football and tennis, since 2026-11-24 table tennis and American football, and since 2026-11-27 baseball: shots with where they were taken, saves, penalties, goals, set pieces and periods, and in darts each dart and each visit. Live since 2026-11-13, roughly 5 seconds after the moment (football and tennis about 1–2 seconds; also pushed as timelineEvent frames on tracking:{id}); the source can still revise or withdraw an event afterwards. Events the source withdrew are not included, and since 2026-11-28 neither is a football goal that VAR ruled out, even though the source still lists it. Since 2026-11-29 a repeated goal, card, penalty, timeout, injury or period score row, posted by the source at the same second with identical content (and the same player where there is one), is listed only once. Football and tennis timelines exist only for matches captured live.",
         "properties": {
           "key": {
             "type": "string",
@@ -57702,7 +57702,7 @@
                 "type": "null"
               }
             ],
-            "description": "For periodStart / periodScore: the number of the period."
+            "description": "For periodStart / periodScore: the number of the period. Each period has one periodStart (a copy sent again for the same instant is dropped); it gets another only when play resumes after an interruption or a restart. Breaks work the same way: one periodBreak each, and a second announcement before the next start is dropped."
           },
           "position": {
             "anyOf": [
@@ -59401,7 +59401,7 @@
           },
           "event": {
             "$ref": "#/components/schemas/TrackedEvent",
-            "description": "A tracked play-by-play event and where on the pitch or court it happened (football, tennis, basketball). Tennis events are sent live; football ones too, usually some 9 seconds behind play and rarely past 15 (goals, shots, cards, substitutions, set pieces and the flow of play, while passes and finer detail follow with the post-match read). Basketball events mostly come with the post-match read."
+            "description": "A tracked play-by-play event and where on the pitch or court it happened (football, tennis, basketball). Tennis events are sent live; football ones too, usually some 9 seconds behind play and rarely past 15 (goals, shots, cards, substitutions, set pieces and the flow of play, while passes and finer detail follow with the post-match read). Basketball events mostly come with the post-match read. Duplicates are dropped: when the source resends an event with the same content and time under a new id, only the first copy is kept (since 2026-11-29)."
           }
         },
         "required": [
@@ -60279,7 +60279,7 @@
           "emptyNet": "goal (ice hockey): scored with no goalie in the net.",
           "onePoint": "goal (basketball): a made free throw.",
           "twoPoints": "goal: a 2-point field goal in basketball, or a conversion in rugby.",
-          "threePoints": "goal: a 3-pointer in basketball, or a penalty goal or drop goal in rugby.",
+          "threePoints": "goal: a 3-pointer in basketball, or a penalty goal or drop goal in rugby. The incident itself cannot tell those two rugby kicks apart; the per-player figures of /lineups can, through the scorer’s `penaltyGoals` and `dropGoals`, and /statistics holds each team’s count of both.",
           "try": "goal (rugby): try scored.",
           "touchdown": "goal (American football): touchdown scored.",
           "extraPoint": "goal (American football): extra point converted.",
