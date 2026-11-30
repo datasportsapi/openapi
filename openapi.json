@@ -3,12 +3,12 @@
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "info": {
     "title": "DataSportsAPI",
-    "version": "2026-11-29",
+    "version": "2026-11-30",
     "summary": "Real-time sports data over REST for 25 sports — scores, schedules, lineups, match statistics, tables, and team, player and league profiles.",
     "description": "One consistent JSON contract for 25 sports: fixtures and live scores, lineups and statistics, standings, plus teams, players and leagues, delivered in real time over REST, WebSocket and webhooks, with an MCP server for AI assistants.\n\nSuccessful responses use a `{ data, meta? }` envelope; failures return `{ error: { code, message } }` under a matching HTTP status. All ids are DataSportsAPI ids. Each component schema documents its fields, units and enum values, as does the data model (https://datasportsapi.com/markdown/reference.md). The WebSocket stream, webhooks and widgets are documented at https://datasportsapi.com/docs/.\n\nAvailability: live. The Free plan allows 100 requests a day.",
     "contact": {
       "name": "DataSportsAPI",
-      "email": "hello@datasportsapi.com",
+      "email": "info@datasportsapi.com",
       "url": "https://datasportsapi.com/contact/"
     }
   },
@@ -2477,7 +2477,7 @@
           "fixtures"
         ],
         "summary": "Lineups",
-        "description": "Team lineups and formations plus unavailable players and the coaching staff named alongside them, with every player carrying a match rating and statistics.\n\n**Note:** How much you get depends on the fixture: top leagues come with lineups plus per-player ratings and statistics, while many youth, amateur and friendly matches never receive any. Player statistics reuse the team-statistics keys wherever the meaning matches (passes, accuratePasses, shotsOnGoal, tackles, …; bigChancesCreated counts big chances the player set up for a teammate). Each …Percentage field is a share from 0 to 100, with one exception: basketball’s trueShootingPercentage can exceed 100 (for example a handful of free throws plus a three). Players who did not take part have rating and statistics set to null; avgRating (football) holds the player’s season average and is filled mainly before and around kick-off. The profile fields heightCm, dateOfBirth, country and marketValue mirror the player’s profile (/v2/players/{id}) and are null when the source has no value — common in predicted lineups — with marketValue largely limited to football. Preferred foot is missing because the lineups we receive lack it; the profile and the squad have it. position is a sport-dependent word (G means goalkeeper in football, goalie in ice hockey and guard in basketball), while positionCode retains the source’s letter. Ice hockey and American football use player keys of their own: goals, assists and points split into power-play, even-strength and short-handed, the goalie’s saves and shots faced broken down by strength, and on the gridiron passing, rushing, receiving, defence, fumbles, kick and punt returns, kicking and punting — the reference’s Player match statistic keys explains each one. supportStaff holds the coaches the source attaches to a side, each with our id, name, role and country (cricket names a head coach plus batting and bowling coaches); other sports return []. A fixture without lineups (so far) answers 200 with confirmed: false and both sides empty; only an unknown id gets 404. Once the match is under way and each side lists a starter, confirmed is true whatever the source says, which matters for rugby, whose lineups the source never confirms. While a match is live, the data is refreshed every few seconds. Since 2026-11-23 some players carry extra statistics keys from a box score captured live: NBA games (pointsFastBreak, pointsInPaint, pointsFromTurnovers, foulsDrawn) and football matches the live tracker follows, such as MLS and Champions League games (injuries, cornerKicks, and a goalkeeper’s shotsFaced and cleanSheet).\n\n**Plans:** Every plan, Free included.",
+        "description": "Team lineups and formations plus unavailable players and the coaching staff named alongside them, with every player carrying a match rating and statistics.\n\n**Note:** How much you get depends on the fixture: top leagues come with lineups plus per-player ratings and statistics, while many youth, amateur and friendly matches never receive any. Player statistics reuse the team-statistics keys wherever the meaning matches (passes, accuratePasses, shotsOnGoal, tackles, …; bigChancesCreated counts big chances the player set up for a teammate). Each …Percentage field is a share from 0 to 100, with one exception: basketball’s trueShootingPercentage can exceed 100 (for example a handful of free throws plus a three). Players who did not take part have rating and statistics set to null; avgRating (football) holds the player’s season average and is filled mainly before and around kick-off. The profile fields heightCm, dateOfBirth, country and marketValue mirror the player’s profile (/v2/players/{id}) and are null when the source has no value — common in predicted lineups — with marketValue largely limited to football. Preferred foot is missing because the lineups we receive lack it; the profile and the squad have it. position is a sport-dependent word (G means goalkeeper in football, goalie in ice hockey and guard in basketball), while positionCode retains the source’s letter. Ice hockey and American football use player keys of their own: goals, assists and points split into power-play, even-strength and short-handed, the goalie’s saves and shots faced broken down by strength, and on the gridiron passing, rushing, receiving, defence, fumbles, kick and punt returns, kicking and punting — the reference’s Player match statistic keys explains each one. supportStaff holds the coaches the source attaches to a side, each with our id, name, role and country (cricket names a head coach plus batting and bowling coaches); other sports return []. A fixture without lineups (so far) answers 200 with confirmed: false and both sides empty; only an unknown id gets 404. Since 2026-11-30, when that empty result is the source saying the fixture has no lineups, the fixture’s lineupsAvailable reads false (unless it was already true) until lineups do get published. Once the match is under way and each side lists a starter, confirmed is true whatever the source says, which matters for rugby, whose lineups the source never confirms. While a match is live, the data is refreshed every few seconds. Since 2026-11-23 some players carry extra statistics keys from a box score captured live: NBA games (pointsFastBreak, pointsInPaint, pointsFromTurnovers, foulsDrawn) and football matches the live tracker follows, such as MLS and Champions League games (injuries, cornerKicks, and a goalkeeper’s shotsFaced and cleanSheet).\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -32565,7 +32565,7 @@
                 "type": "null"
               }
             ],
-            "description": "Kick-off time. Holds the scheduled start until the source logs the actual kick-off, which then takes its place (the live feed delivers it a few minutes after play begins). Identical across all endpoints and WebSocket deltas. Matches from before 1970 have one too (they read null until 2026-11-23)."
+            "description": "Kick-off time. Holds the scheduled start until the source logs the actual kick-off, which then takes its place (the live feed delivers it a few minutes after play begins). Since 2026-11-30 a planned time the source still has ahead of now, while its own clock already runs the first period, gives way to the moment that period began, during the match and after it. Identical across all endpoints and WebSocket deltas. Matches from before 1970 have one too (they read null until 2026-11-23)."
           },
           "endTime": {
             "anyOf": [
@@ -33230,7 +33230,7 @@
                 "type": "null"
               }
             ],
-            "description": "Becomes true when the source publishes lineups for the fixture, whether predicted or official (check `confirmed` on /v2/fixtures/{id}/lineups to tell them apart), and false if they are withdrawn. We set it the moment the source’s live feed announces lineups, or when a lineup we fetch contains players. Null means we have no information yet (no announcement observed, nothing fetched). WebSocket deltas carry it live — on fixture:{id} from before kick-off, and on the list channels once play starts. After the final whistle the flag keeps the value it had during play, in REST and in every list (until 2026-11-26 it turned null there). Available since 2026-11-04."
+            "description": "Becomes true when the source publishes lineups for the fixture, whether predicted or official (check `confirmed` on /v2/fixtures/{id}/lineups to tell them apart). False has two causes: the lineups were withdrawn, or (since 2026-11-30) the source replied that this fixture has none. That reply only fills a flag that was still null, never turns a true into false, and lineups that appear later make it true. We set it the moment the source’s live feed announces lineups, or when we fetch the fixture’s lineups from the source. Null means we have no information yet (no announcement observed, nothing fetched). WebSocket deltas carry it live — on fixture:{id} from before kick-off, and on the list channels once play starts. After the final whistle the flag keeps the value it had during play, in REST and in every list (until 2026-11-26 it turned null there). Available since 2026-11-04."
           },
           "lineupsConfirmed": {
             "anyOf": [
@@ -34887,7 +34887,7 @@
                 "type": "null"
               }
             ],
-            "description": "True when lineups are published and false when they are pulled, sent as soon as the source announces it, including before kick-off (fixture:{id}). Available since 2026-11-04."
+            "description": "True when lineups are published; false when they are pulled or the source reports there will be none. Sent as soon as the source announces it, including before kick-off (fixture:{id}). Available since 2026-11-04."
           },
           "lineupsConfirmed": {
             "anyOf": [
@@ -45303,7 +45303,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the match starts: initially the planned time, swapped for the actual kick-off once our data source logs it (its live feed delivers this a few minutes after the start). Every endpoint and every WebSocket delta carries the same value."
+            "description": "When the match starts: initially the planned time, swapped for the actual kick-off once our data source logs it (its live feed delivers this a few minutes after the start). Since 2026-11-30, should the source keep a planned time that is still to come while its clock has the first period going, the start of that period is served instead, live and once the match is over. Every endpoint and every WebSocket delta carries the same value."
           },
           "endTime": {
             "anyOf": [
@@ -45968,7 +45968,7 @@
                 "type": "null"
               }
             ],
-            "description": "`true` once our data source has published lineups for the fixture, whether predicted or official (`confirmed` on /v2/fixtures/{id}/lineups tells you which); `false` if they were withdrawn. We set it the moment the source’s live feed announces lineups, or when a lineup we fetch contains players. Null means we have no information (no announcement observed, nothing fetched). WebSocket deltas carry it live — on fixture:{id} from before kick-off, and on the list channels once play starts. After the final whistle the flag keeps the value it had during play, in REST and in every list (until 2026-11-26 it turned null there). Available since 2026-11-04."
+            "description": "`true` once our data source has published lineups for the fixture, whether predicted or official (`confirmed` on /v2/fixtures/{id}/lineups tells you which); `false` if they were withdrawn or, since 2026-11-30, if the source has told us the fixture has none (this only replaces null, never a true, and a lineup published afterwards makes it true). We set it the moment the source’s live feed announces lineups, or when we fetch the fixture’s lineups from the source. Null means we have no information (no announcement observed, nothing fetched). WebSocket deltas carry it live — on fixture:{id} from before kick-off, and on the list channels once play starts. After the final whistle the flag keeps the value it had during play, in REST and in every list (until 2026-11-26 it turned null there). Available since 2026-11-04."
           },
           "lineupsConfirmed": {
             "anyOf": [
@@ -57618,7 +57618,7 @@
       },
       "TimelineEvent": {
         "type": "object",
-        "description": "One entry of a match timeline in basketball, ice hockey or darts, since 2026-11-23 football and tennis, since 2026-11-24 table tennis and American football, and since 2026-11-27 baseball: shots with where they were taken, saves, penalties, goals, set pieces and periods, and in darts each dart and each visit. Live since 2026-11-13, roughly 5 seconds after the moment (football and tennis about 1–2 seconds; also pushed as timelineEvent frames on tracking:{id}); the source can still revise or withdraw an event afterwards. Events the source withdrew are not included, and since 2026-11-28 neither is a football goal that VAR ruled out, even though the source still lists it. Since 2026-11-29 a repeated goal, card, penalty, timeout, injury or period score row, posted by the source at the same second with identical content (and the same player where there is one), is listed only once. Football and tennis timelines exist only for matches captured live.",
+        "description": "One entry of a match timeline in basketball, ice hockey or darts, since 2026-11-23 football and tennis, since 2026-11-24 table tennis and American football, and since 2026-11-27 baseball: shots with where they were taken, saves, penalties, goals, set pieces and periods, and in darts each dart and each visit. Live since 2026-11-13, roughly 5 seconds after the moment (football and tennis about 1–2 seconds; also pushed as timelineEvent frames on tracking:{id}); the source can still revise or withdraw an event afterwards. Events the source withdrew are not included, and since 2026-11-28 neither is a football goal that VAR ruled out, even though the source still lists it. Since 2026-11-29 a repeated goal, card, penalty, timeout, injury or period score row, posted by the source at the same second with identical content (and the same player where there is one), is listed only once. Since 2026-11-30 an end-of-match row that comes back identical, with no new period begun in between, is also kept just once. Football and tennis timelines exist only for matches captured live.",
         "properties": {
           "key": {
             "type": "string",
