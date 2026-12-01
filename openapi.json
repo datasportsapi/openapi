@@ -3,7 +3,7 @@
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "info": {
     "title": "DataSportsAPI",
-    "version": "2026-11-30",
+    "version": "2026-12-01",
     "summary": "Real-time sports data over REST for 25 sports — scores, schedules, lineups, match statistics, tables, and team, player and league profiles.",
     "description": "One consistent JSON contract for 25 sports: fixtures and live scores, lineups and statistics, standings, plus teams, players and leagues, delivered in real time over REST, WebSocket and webhooks, with an MCP server for AI assistants.\n\nSuccessful responses use a `{ data, meta? }` envelope; failures return `{ error: { code, message } }` under a matching HTTP status. All ids are DataSportsAPI ids. Each component schema documents its fields, units and enum values, as does the data model (https://datasportsapi.com/markdown/reference.md). The WebSocket stream, webhooks and widgets are documented at https://datasportsapi.com/docs/.\n\nAvailability: live. The Free plan allows 100 requests a day.",
     "contact": {
@@ -4607,6 +4607,265 @@
         ]
       }
     },
+    "/v2/fixtures/{id}/standings": {
+      "get": {
+        "operationId": "fixtures.standings",
+        "tags": [
+          "fixtures"
+        ],
+        "summary": "Fixture standings",
+        "description": "The standings table that this fixture is played under, taken from its league season. We look first for the group carrying the same name as the fixture’s group or stage, which is how group phases and esports stages work, next for a group that contains both teams (a conference), and finally fall back to the season’s default table. Rows are identical to those of /v2/leagues/{id}/standings.\n\n**Note:** meta.matchedBy tells you which rule picked the table: only (the season has just one table), stage, teams, team or primary. meta.group carries the chosen table’s name and meta.groupCount the number of tables in the season; meta also echoes fixture, league and season. A fixture with no league season holding a table gets 404 no_data. /v2/leagues/{id}/standings is unchanged and still returns the default table. Available since 2026-12-01.\n\n**Plans:** Every plan, Free included.",
+        "x-plans": [
+          "free",
+          "starter",
+          "pro",
+          "business",
+          "enterprise"
+        ],
+        "externalDocs": {
+          "description": "Docs page",
+          "url": "https://datasportsapi.com/docs/fixtures/standings/"
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "fixture id issued by DataSportsAPI, a positive integer",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "which games count: overall (all of them; the default), home or away (only that side’s games)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "overall",
+                "home",
+                "away"
+              ],
+              "default": "overall"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StandingsRow"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "fixture, league, season, type, source (upstream or computed, as on the league table), group (name of the table), groupCount (number of tables in the season), matchedBy (only, stage, teams, team or primary), count (number of rows), overall, tieBreakRule, scoreUnit",
+                      "properties": {
+                        "fixture": {
+                          "type": "integer"
+                        },
+                        "league": {
+                          "type": "integer"
+                        },
+                        "season": {
+                          "type": "integer"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "group": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "groupCount": {
+                          "type": "integer"
+                        },
+                        "matchedBy": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "count": {
+                          "type": "integer"
+                        },
+                        "overall": {
+                          "type": "boolean"
+                        },
+                        "tieBreakRule": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "scoreUnit": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (`bad_request`): the message lists the values the parameter accepts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown or revoked API key (`unauthorized`). Not counted against the quota.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused, and not counted against the quota: your plan does not include this endpoint (`endpoint_not_in_plan`), the requested data lies before your plan's history window (`history_not_in_plan`; see `error.historyFrom`), or the caller's address is not the one on the account's IP allowlist (`ip_not_allowed`; the allowlist is part of every plan and holds one address or CIDR range).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`not_found`), valid ids with no source data behind them (`no_data`, e.g. tracking of a fixture the source does not follow), or the player-statistics explorer asked for a league that is not football (`not_supported`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-minute rate exceeded (`rate_limited`, not counted against the quota) or the period's quota spent (`quota_exceeded`); wait the `Retry-After` seconds. `error.upgradeUrl` is the pricing page.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Our fault (`internal_error`); safe to retry with backoff. Not counted against the quota.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Upstream data temporarily unavailable (`upstream_unavailable`); try again once the `Retry-After` seconds have passed. Not counted against the quota.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "cURL",
+            "source": "curl -H \"Authorization: Bearer sk_live_…\" \\\n    \"https://api.datasportsapi.com/v2/fixtures/{id}/standings\""
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript",
+            "source": "const { data, meta } = await client.fixtures.standings(id);"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "res = client.fixtures.standings(id)"
+          },
+          {
+            "lang": "Go",
+            "label": "Go",
+            "source": "res, err := client.Fixtures.Standings(ctx, id, &datasportsapi.FixturesStandingsParams{})"
+          },
+          {
+            "lang": "Shell",
+            "label": "CLI",
+            "source": "$ dsa fixtures standings <id>"
+          }
+        ]
+      }
+    },
     "/v2/fixtures/{id}/team-form": {
       "get": {
         "operationId": "fixtures.teamForm",
@@ -6406,7 +6665,7 @@
           "fixtures"
         ],
         "summary": "Point by point",
-        "description": "A point-by-point breakdown of the match. Tennis nests sets → games (server, winner, set score) → points; badminton, table tennis and volleyball nest sets → rallies, with the running score. Cricket nests innings → overs → balls: each ball has its batter, bowler, outcome, runs, extras, wicket and dismissal, and the score after the delivery, and since 2026-11-04 also the source’s commentary text for each ball, the wagon wheel (zone, angle and distance of the shot) and the pitching spot. Baseball lists at-bats with inning, top / bottom, batting side, batter and pitcher, plus the home side’s win probability before and after the at-bat. Darts nests sets → legs (starting score, first thrower, winner, checkout) → visits (visit score, both sides’ remaining totals, checkout).\n\n**Note:** format names the one list that holds data (tennis and rally sports: sets; cricket: innings; baseball: atBats; darts: darts); every other list is empty. Darts visits do not break down into individual darts, as the source has none; a match played in legs is represented as a single set. On cricket balls (since 2026-11-04), commentary carries the source’s English text (null below the top tiers). shot describes the wagon wheel: zone is the fielding sector, as seen for a right-handed batter ( squareLeg, fineLeg, behindWicket, thirdMan, point, coverPoint, cover, longOff, straight, longOn, midWicket), angle in degrees (0 square leg, 90 behind the keeper, 180 point, 270 straight) and distance on a 1–5 scale (5 = reached the boundary); it is null when the batter did not hit the ball. pitchedAt gives where the ball pitched, in the source’s own units, with y growing with distance from the batter (about 25 for a yorker, 41 for a good length, 54 for a short ball). Each baseball at-bat states how likely a home win was at that point (0–100, a figure the source calculates) and, since 2026-11-04, carries an id for /v2/fixtures/{id}/at-bats/{atBatId}/pitches, where the last pitch listed ends the at-bat with its result. Any other sport, or a match with no point-by-point data yet, gets 200 with format null and every list empty. For rally sports you only get the rallies the source captured; lower tiers may skip some, which shows up as a jump in the running score. Each tennis point holds the score after it (homeScore / awayScore such as \"15\" or \"A\"; null on the game-winning point added at the end), a description (ace or doubleFault) and homeType / awayType (one of won, breakPoint, setPoint, miniBreak, none). In a match tie-break, the deciding set holds it as its only game, played to 10. Refreshed every few seconds during a live match.\n\n**Plans:** Requires Pro, Business or Enterprise; a Free or Starter key receives 403 endpoint_not_in_plan.",
+        "description": "A point-by-point breakdown of the match. Tennis nests sets → games (server, winner, set score) → points; badminton, table tennis and volleyball nest sets → rallies, with the running score. Cricket nests innings → overs → balls: each ball has its batter, bowler, outcome, runs, extras, wicket and dismissal, and the score after the delivery, and since 2026-11-04 also the source’s commentary text for each ball, the wagon wheel (zone, angle and distance of the shot) and the pitching spot. Baseball lists at-bats with inning, top / bottom, batting side, batter and pitcher, plus the home side’s win probability before and after the at-bat. Darts nests sets → legs (starting score, first thrower, winner, checkout) → visits (visit score, both sides’ remaining totals, checkout).\n\n**Note:** format names the one list that holds data (tennis and rally sports: sets; cricket: innings; baseball: atBats; darts: darts); every other list is empty. Darts visits do not break down into individual darts, as the source has none; a match played in legs is represented as a single set. On cricket balls (since 2026-11-04), commentary carries the source’s English text (null below the top tiers). shot describes the wagon wheel: zone is the fielding sector, viewed as if the batter were right-handed ( squareLeg, fineLeg, behindWicket, thirdMan, point, coverPoint, cover, longOff, straight, longOn, midWicket), angle as degrees (0 = square leg, 90 = behind the keeper, 180 = point, 270 = straight) and distance on a 1–5 scale (5 = reached the boundary); it is null when the batter did not hit the ball. pitchedAt gives where the ball pitched, in the source’s own units, with y growing with distance from the batter (about 25 for a yorker, 41 for a good length, 54 for a short ball). Each baseball at-bat states how likely a home win was at that point (0–100, a figure the source calculates) and, since 2026-11-04, carries an id for /v2/fixtures/{id}/at-bats/{atBatId}/pitches, where the last pitch listed ends the at-bat with its result. Any other sport, or a match with no point-by-point data yet, gets 200 with format null and every list empty. For rally sports you only get the rallies the source captured; lower tiers may skip some, which shows up as a jump in the running score. Each tennis point holds the score after it (homeScore / awayScore such as \"15\" or \"A\"; null on the game-winning point added at the end), a description (ace or doubleFault) and homeType / awayType (one of won, breakPoint, setPoint, miniBreak, none). In a match tie-break, the deciding set holds it as its only game, played to 10. Cricket innings are numbered in match order; sideInning (since 2026-12-01) gives the batting side’s own key for the same innings, the one used under ScoreSide.innings. Refreshed every few seconds during a live match; for cricket, since 2026-12-01, the list is read again on every ball the live feed reports instead of waiting for its cache to run out, and fixture:{id} on the WebSocket pushes the new balls as points frames.\n\n**Plans:** Requires Pro, Business or Enterprise; a Free or Starter key receives 403 endpoint_not_in_plan.",
         "x-plans": [
           "pro",
           "business",
@@ -6575,7 +6834,7 @@
           "fixtures"
         ],
         "summary": "Scorecard",
-        "description": "Full cricket scorecard by innings: total, extras, batting card (runs, balls, fours, sixes, strike rate, state, dismissal, bowler, fielder) and bowling card (overs, maidens, runs, wickets, economy, wides, no-balls). Falls of wicket and partnerships follow.\n\n**Note:** Any other sport, or a cricket match before the first delivery, returns 200 with an empty innings list. Overs follow cricket notation, so 19.3 is 19 overs plus 3 balls; once an over is complete the figure moves up to the next whole number (5 rather than the source’s 4.6), and the same goes for falls of wicket. Partnerships are frequently missing for multi-day matches. Refreshed every few seconds during a live match. For ball by ball — who faced and who bowled each delivery — use /v2/fixtures/{id}/events (or /points).\n\n**Plans:** Every plan, Free included.",
+        "description": "Full cricket scorecard by innings: total, extras, batting card (runs, balls, fours, sixes, strike rate, state, dismissal, bowler, fielder) and bowling card (overs, maidens, runs, wickets, economy, wides, no-balls). Falls of wicket and partnerships follow.\n\n**Note:** Any other sport, or a cricket match before the first delivery, returns 200 with an empty innings list. Overs follow cricket notation, so 19.3 is 19 overs plus 3 balls; once an over is complete the figure moves up to the next whole number (5 rather than the source’s 4.6), and the same goes for falls of wicket. Partnerships are frequently missing for multi-day matches. Innings follow match order; each one’s sideInning (since 2026-12-01) is its key under the batting side’s ScoreSide.innings. Refreshed every few seconds during a live match. For ball by ball — who faced and who bowled each delivery — use /v2/fixtures/{id}/events (or /points).\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -8641,6 +8900,18 @@
             }
           },
           {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "zero-based page number, a whole number from 0 to 50 (defaults to 0)",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 50,
+              "default": 0
+            }
+          },
+          {
             "name": "discipline",
             "in": "query",
             "required": false,
@@ -8651,18 +8922,6 @@
                 "singles",
                 "doubles"
               ]
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "zero-based page number, a whole number from 0 to 50 (defaults to 0)",
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 50,
-              "default": 0
             }
           }
         ],
@@ -9434,7 +9693,8 @@
                 "home",
                 "away",
                 "regularSeason",
-                "playoffs"
+                "playoffs",
+                "mainDraw"
               ]
             }
           }
@@ -9656,7 +9916,8 @@
                 "home",
                 "away",
                 "regularSeason",
-                "playoffs"
+                "playoffs",
+                "mainDraw"
               ]
             }
           }
@@ -10422,7 +10683,7 @@
             "name": "season",
             "in": "query",
             "required": true,
-            "description": "series season id, taken from /v2/teams/{id}/race-career or /v2/series/{id}/seasons",
+            "description": "series season id, taken from /v2/teams/{id}/race-seasons (works for every race sport) or /v2/series/{id}/seasons",
             "schema": {
               "type": "integer",
               "minimum": 1
@@ -12516,7 +12777,8 @@
                 "home",
                 "away",
                 "regularSeason",
-                "playoffs"
+                "playoffs",
+                "mainDraw"
               ]
             }
           },
@@ -14735,7 +14997,8 @@
                 "home",
                 "away",
                 "regularSeason",
-                "playoffs"
+                "playoffs",
+                "mainDraw"
               ]
             }
           }
@@ -14957,7 +15220,8 @@
                 "home",
                 "away",
                 "regularSeason",
-                "playoffs"
+                "playoffs",
+                "mainDraw"
               ]
             }
           }
@@ -15172,7 +15436,8 @@
                 "home",
                 "away",
                 "regularSeason",
-                "playoffs"
+                "playoffs",
+                "mainDraw"
               ]
             }
           },
@@ -15409,9 +15674,9 @@
                 "home",
                 "away",
                 "regularSeason",
-                "playoffs"
-              ],
-              "default": "overall"
+                "playoffs",
+                "mainDraw"
+              ]
             }
           }
         ],
@@ -19558,7 +19823,8 @@
                 "home",
                 "away",
                 "regularSeason",
-                "playoffs"
+                "playoffs",
+                "mainDraw"
               ]
             }
           },
@@ -19824,7 +20090,8 @@
                 "home",
                 "away",
                 "regularSeason",
-                "playoffs"
+                "playoffs",
+                "mainDraw"
               ]
             }
           },
@@ -22268,7 +22535,8 @@
                 "home",
                 "away",
                 "regularSeason",
-                "playoffs"
+                "playoffs",
+                "mainDraw"
               ]
             }
           },
@@ -25186,6 +25454,16 @@
         },
         "parameters": [
           {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "description": "UTC month in YYYY-MM format",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}$"
+            }
+          },
+          {
             "name": "sport",
             "in": "query",
             "required": true,
@@ -25196,16 +25474,6 @@
                 "motorsport",
                 "cycling"
               ]
-            }
-          },
-          {
-            "name": "month",
-            "in": "query",
-            "required": true,
-            "description": "UTC month in YYYY-MM format",
-            "schema": {
-              "type": "string",
-              "pattern": "^\\d{4}-\\d{2}$"
             }
           }
         ],
@@ -25388,6 +25656,16 @@
         },
         "parameters": [
           {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "description": "UTC date in YYYY-MM-DD format",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
             "name": "sport",
             "in": "query",
             "required": true,
@@ -25398,16 +25676,6 @@
                 "motorsport",
                 "cycling"
               ]
-            }
-          },
-          {
-            "name": "date",
-            "in": "query",
-            "required": true,
-            "description": "UTC date in YYYY-MM-DD format",
-            "schema": {
-              "type": "string",
-              "format": "date"
             }
           },
           {
@@ -32578,7 +32846,7 @@
                 "type": "null"
               }
             ],
-            "description": "The moment the match finished according to the source's records. Stays null while the match is unfinished, and for a match whose finishing time the source never logged. A match spread over several days, such as a cricket Test, shows up in /v2/fixtures?date= for each day between startTime and endTime. Fixtures saved before 2026-11-26 read null until they are fetched again. Available since 2026-11-26."
+            "description": "When a finished match ended: the moment the source last changed the fixture after the finish. Null for every fixture that is not finished, in every sport, and when the source logged no such moment. Before 2026-12-01 it could hold the source’s scheduled end, even ahead of the finish (a one-day international that was over early still read 16:00Z). A match spread over several days, such as a cricket Test, shows up in /v2/fixtures?date= for each day between startTime and endTime. Fixtures saved before 2026-11-26 read null until they are fetched again. Available since 2026-11-26."
           },
           "league": {
             "anyOf": [
@@ -32677,6 +32945,10 @@
               }
             ],
             "description": "Name of the group when the match is part of a group stage (\"Group A\", as in the round robin of the ATP Finals), otherwise null. The group’s matches are listed by /v2/leagues/{id}/groups/{groupId}/fixtures. Available since 2026-11-20."
+          },
+          "stale": {
+            "type": "boolean",
+            "description": "true for a match the source shows as running although it has gone quiet: no change in 45 minutes, and kick-off longer ago than any match in that sport could take. Football adds a second case (since 2026-11-29): 60 minutes without any change at half-time, while waiting for extra time or during the extra-time interval. Status and score are left exactly as the source reports them, and the flag drops again with the next change. Such a match is already missing from /v2/livescores and the WebSocket; the date, league, team and fixture endpoints still report the source's status, with this flag set, so treat it as finished rather than live. false otherwise. Available since 2026-11-23."
           },
           "stage": {
             "anyOf": [
@@ -32846,7 +33118,7 @@
                 "type": "null"
               }
             ],
-            "description": "Ranking of the home side as the source attaches it to the fixture. On UFC bouts: the fighter’s position in the division’s rankings when the bout took place, with 0 for the champion. Tennis players (since 2026-11-23): their ATP or WTA singles position, the one shown in the `atp` / `wta` lists of /v2/rankings rather than the live lists, taken from the source’s most recent reply about the match; doubles pairs and unranked players get null. Other sports (since 2026-11-23): the side’s own standing where the source keeps one, such as the world ranking of a rugby team. Since 2026-11-23 lists carry it as well, as the side’s present-day ranking. For a match that is over, /v2/fixtures/{id} gives the rank the side held on match day; since 2026-11-28 lists show that same match-day rank too, as soon as the fixture has been opened once with /v2/fixtures/{id}, and until then they keep today’s rank (MMA lists: null instead, since today’s rank is homeCurrentRanking). Null when no ranking is attached, as for most fixtures. Available since 2026-11-18."
+            "description": "Ranking of the home side as the source attaches it to the fixture. On UFC bouts: the fighter’s position in the division’s rankings when the bout took place, with 0 for the champion. Tennis players (since 2026-11-23): their ATP or WTA singles position, the one shown in the `atp` / `wta` lists of /v2/rankings rather than the live lists, taken from the source’s most recent reply about the match; doubles pairs and unranked players get null. Other sports (since 2026-11-23): the side’s own standing where the source keeps one, such as the world ranking of a rugby team. Since 2026-11-23 lists carry it as well, as the side’s present-day ranking. For a match that is over, /v2/fixtures/{id} gives the rank the side held on match day; since 2026-11-28 lists show that same match-day rank too, as soon as the fixture has been opened once with /v2/fixtures/{id}, and until then they keep today’s rank (MMA lists: null instead, since today’s rank is homeCurrentRanking). Null when no ranking is attached, as for most fixtures. MMA, since 2026-12-01: the fighter’s rank in the division the bout is fought at, and null for a fighter with no rank there (a featherweight No. 2 in a lightweight bout gets null); lists take it from the bout’s own record where we hold one, so they agree with the fixture read. Available since 2026-11-18."
           },
           "awayRanking": {
             "anyOf": [
@@ -33022,6 +33294,32 @@
             ],
             "description": "Cricket: the TV (third) umpire, formatted as for umpires."
           },
+          "currentBatterId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "During a live cricket innings, the batter the source marks as current, given as our player id. That mark moves back and forth between whoever faces the coming delivery and whoever faced the previous one, so treat it as a batter at the crease, not a guaranteed striker. Names and figures are on /v2/fixtures/{id}/scorecard (ScorecardInnings.currentBatter). We take it from the fixture’s detail record rather than the live feed; since 2026-12-01 a WebSocket delta carries it when it changes. Null otherwise, in other sports, and on rows stored before 2026-11-27 until their next refresh. Since 2026-11-27."
+          },
+          "currentBowlerId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "During a live cricket innings, the bowler the source marks as current, given as our player id: whoever has the over under way or has just completed one. Null in the same cases as currentBatterId. Since 2026-11-27."
+          },
           "previousLegFixtureId": {
             "anyOf": [
               {
@@ -33081,7 +33379,7 @@
                 "type": "null"
               }
             ],
-            "description": "MMA / boxing: the bout’s section of the card, its running order and its weight class, if the source lists them."
+            "description": "MMA / boxing: the bout’s section of the card, its running order and its weight class, if the source lists them. In any list that returns MMA bouts, such as /v2/fixtures/main-events, the date lists or a fighter’s own fixtures, the card comes from the bout’s own record where we hold one, matching /v2/fixtures/{id}; before 2026-12-01 a list could show an older card."
           },
           "attendance": {
             "anyOf": [
@@ -33116,7 +33414,7 @@
                 "type": "null"
               }
             ],
-            "description": "Baseball: the live game situation — inning, half, balls, strikes, outs and runners on base. Null unless the game is in progress or interrupted, and null in every other sport. Delivered live via WebSocket deltas."
+            "description": "Baseball: the live game situation — inning, half, balls, strikes, outs and runners on base. Null when the game is neither under way nor interrupted, and always null in other sports. Delivered live via WebSocket deltas."
           },
           "timeouts": {
             "anyOf": [
@@ -33138,7 +33436,7 @@
                 "type": "null"
               }
             ],
-            "description": "American football: the current down, distance and field position. Null unless the game is in progress or interrupted, and null in every other sport. Delivered live via WebSocket deltas. Available since 2026-11-09."
+            "description": "American football: the current down, distance and field position. Null when the game is neither under way nor interrupted, and always null in other sports. Delivered live via WebSocket deltas. Available since 2026-11-09. Since 2026-12-01 it no longer turns null when the source blanks the down between plays or for a goal-to-go series: the object stays in place, possession and goalToGo keep the values the source reports, and down, yardsToGo, ballOn, yardLine and playType read null. This holds for /v2/livescores, /v2/fixtures/{id} and the WebSocket deltas. It is null only when the source gives none of its fields. Each play’s goalToGo is in play-by-play."
           },
           "varCheck": {
             "anyOf": [
@@ -33165,10 +33463,6 @@
           "finalResultOnly": {
             "type": "boolean",
             "description": "True if the source provides only the final result for this fixture, with no live score, clock or events during play (available since 2026-11-09)."
-          },
-          "stale": {
-            "type": "boolean",
-            "description": "true for a match the source shows as running although it has gone quiet: no change in 45 minutes, and kick-off longer ago than any match in that sport could take. Football adds a second case (since 2026-11-29): 60 minutes without any change at half-time, while waiting for extra time or during the extra-time interval. Status and score are left exactly as the source reports them, and the flag drops again with the next change. Such a match is already missing from /v2/livescores and the WebSocket; the date, league, team and fixture endpoints still report the source's status, with this flag set, so treat it as finished rather than live. false otherwise. Available since 2026-11-23."
           },
           "awarded": {
             "anyOf": [
@@ -33288,32 +33582,6 @@
               }
             ],
             "description": "true when the source keeps a heatmap per player for this match; null when it gives no answer either way. Carried by every fixture endpoint and by WebSocket snapshots and deltas; null on fixtures saved before 2026-11-27 until they are read again. Available since 2026-11-27."
-          },
-          "currentBatterId": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 9007199254740991,
-                "exclusiveMinimum": 0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "During a live cricket innings, the batter the source marks as current, given as our player id. That mark moves back and forth between whoever faces the coming delivery and whoever faced the previous one, so treat it as a batter at the crease, not a guaranteed striker. Names and figures are on /v2/fixtures/{id}/scorecard (ScorecardInnings.currentBatter). Read from the fixture detail; the live feed does not push it. Null otherwise, in other sports, and on rows stored before 2026-11-27 until their next refresh. Since 2026-11-27."
-          },
-          "currentBowlerId": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 9007199254740991,
-                "exclusiveMinimum": 0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "During a live cricket innings, the bowler the source marks as current, given as our player id: whoever has the over under way or has just completed one. Null in the same cases as currentBatterId. Since 2026-11-27."
           }
         },
         "required": [
@@ -33331,6 +33599,7 @@
           "levels",
           "tier",
           "group",
+          "stale",
           "stage",
           "home",
           "away",
@@ -33362,6 +33631,8 @@
           "toss",
           "umpires",
           "tvUmpire",
+          "currentBatterId",
+          "currentBowlerId",
           "previousLegFixtureId",
           "parentFixtureId",
           "matchesInTie",
@@ -33375,7 +33646,6 @@
           "varCheck",
           "bonus",
           "finalResultOnly",
-          "stale",
           "awarded",
           "durations",
           "awayFirst",
@@ -33385,9 +33655,7 @@
           "tiesInRound",
           "xgAvailable",
           "playerStatisticsAvailable",
-          "playerHeatmapAvailable",
-          "currentBatterId",
-          "currentBowlerId"
+          "playerHeatmapAvailable"
         ],
         "additionalProperties": false
       },
@@ -33602,7 +33870,7 @@
                 "type": "null"
               }
             ],
-            "description": "Period currently being played, or the one just completed during a break. Null before the start and after the end. When the source announces a break (status code 31) without naming the period behind it, since 2026-11-25 we fill it by sport: period1 where there are two halves, period2 in four-quarter sports (basketball, water polo, American football, aussie rules), and in ice hockey and floorball the latest period anyone has scored in (null if nobody has yet; a WebSocket delta leaves the period out in that case, so keep yours). A period the source does name always wins."
+            "description": "Period currently being played, or the one just completed during a break. Null before the start and after the end. When the source announces a break (status code 31) without naming the period behind it, since 2026-11-25 we fill it by sport: period1 where there are two halves, period2 in four-quarter sports (basketball, water polo, American football, aussie rules), and in ice hockey and floorball the latest period anyone has scored in (null if nobody has yet; a WebSocket delta leaves the period out in that case, so keep yours). A period the source does name always wins. In cricket it follows the batting side’s own innings count, so it is that side’s key under ScoreSide.innings: the team batting second starts at inning1."
           },
           "finish": {
             "anyOf": [
@@ -33737,7 +34005,7 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/CricketInnings"
             },
-            "description": "Cricket: each innings of this side, keyed inning1…N. Empty in other sports."
+            "description": "Cricket: this side’s innings, numbered from the side’s own point of view: inning1 is the first time this side batted, whether it went in first or second (in a one-innings match each side has inning1 only). /points and /scorecard count innings in match order instead and give this per-side key as sideInning. Empty in other sports."
           },
           "hits": {
             "anyOf": [
@@ -33846,7 +34114,32 @@
                 "type": "null"
               }
             ],
-            "description": "Run rate the chasing side needs to reach its target."
+            "description": "Only on a chasing innings: the run rate the target called for when the chase started (the target over the allotted overs, a figure the source fixes). It stays the same while the chase runs; the live figure is requiredRunRate. Null when the innings is not a chase."
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only on a chasing innings: the runs this side has to reach to win, worked out as the opponents’ runs minus this side’s earlier innings, plus one. We compute it from the scores because the source sends none, so a target the officials revise (rain, DLS) is not reflected. Null when the innings is not a chase. Available since 2026-12-01."
+          },
+          "requiredRunRate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only on a chasing innings of a limited-overs match: runs still needed per remaining over, derived from target, runs and the balls left (allotted overs = target ÷ targetRunRate). Null outside a chase, once the target is passed, once the balls run out, and whenever the allotted overs are unknown. Available since 2026-12-01."
           }
         },
         "required": [
@@ -33854,7 +34147,9 @@
           "wickets",
           "overs",
           "runRate",
-          "targetRunRate"
+          "targetRunRate",
+          "target",
+          "requiredRunRate"
         ],
         "additionalProperties": false
       },
@@ -34774,7 +35069,7 @@
                 "type": "null"
               }
             ],
-            "description": "American football: fields that were modified (the full object when tracking begins); null once play has stopped. Available since 2026-11-09."
+            "description": "American football: fields that were modified (the full object when tracking begins); null once play has stopped. Since 2026-12-01, when the source blanks the down between plays or for a whole goal-to-go series, the delta sets down, yardsToGo, ballOn, yardLine and playType to null one field at a time and leaves possession in place. Available since 2026-11-09."
           },
           "varCheck": {
             "anyOf": [
@@ -34899,6 +35194,69 @@
               }
             ],
             "description": "Signals that the official lineups have been released. Available since 2026-11-04."
+          },
+          "finalResultOnly": {
+            "type": "boolean",
+            "description": "The fixture switched to (true) or away from (false) final-result-only coverage. The source reports this in its REST data only, so the delta goes out as soon as we pick the change up there. Available since 2026-12-01."
+          },
+          "xgAvailable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Expected-goals data for the fixture has appeared at the source or been withdrawn. Available since 2026-12-01."
+          },
+          "playerStatisticsAvailable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Per-player statistics for the fixture have appeared at the source or been withdrawn. Available since 2026-12-01."
+          },
+          "playerHeatmapAvailable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Per-player heatmaps for the fixture have appeared at the source or been withdrawn. Available since 2026-12-01."
+          },
+          "currentBatterId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cricket: the batter the source now marks as current (see Fixture.currentBatterId), sent once we read the change from its REST data. Available since 2026-12-01."
+          },
+          "currentBowlerId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cricket: the bowler the source now marks as current, sent the same way as currentBatterId. Available since 2026-12-01."
           }
         },
         "additionalProperties": false
@@ -35221,31 +35579,6 @@
             ],
             "description": "The team’s home ground."
           },
-          "members": {
-            "anyOf": [
-              {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/TeamRef"
-                }
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Set for doubles teams only (kind `pair`, as in padel or tennis doubles), listing the two people who form the pair; each is a competitor with a profile of their own. Null for every other kind of team. Available since 2026-11-25."
-          },
-          "fullName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The complete name, when the source keeps one next to the short form used as `name`. Mostly single competitors written \"Surname, Given name\": table tennis (\"Neborak, Dmytro\" against \"Neborak D.\") and snooker. Null otherwise. Available since 2026-11-25."
-          },
           "colors": {
             "anyOf": [
               {
@@ -35294,6 +35627,31 @@
               }
             ],
             "description": "Kit colours in #rrggbb form. Null when the source has no real colours for the team (the source fills in a placeholder blue for every individual competitor and most minor teams)."
+          },
+          "members": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TeamRef"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set for doubles teams only (kind `pair`, as in padel or tennis doubles), listing the two people who form the pair; each is a competitor with a profile of their own. Null for every other kind of team. Available since 2026-11-25."
+          },
+          "fullName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The complete name, when the source keeps one next to the short form used as `name`. Mostly single competitors written \"Surname, Given name\": table tennis (\"Neborak, Dmytro\" against \"Neborak D.\") and snooker. Null otherwise. Available since 2026-11-25."
           },
           "gender": {
             "anyOf": [
@@ -35385,6 +35743,13 @@
             ],
             "description": "For motorsport drivers and constructors (Formula 1 and others): race number, constructor, chassis and power unit. Null on every other team. Available since 2026-11-20."
           },
+          "activePeriods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivePeriod"
+            },
+            "description": "Spans of years in which the team competed, where the source records them (Formula 1 constructors, for example); [] for most teams. Available since 2026-11-21."
+          },
           "currentTeam": {
             "anyOf": [
               {
@@ -35395,13 +35760,6 @@
               }
             ],
             "description": "For an individual competitor: the team they compete for today, such as a cyclist’s trade team or a racing driver’s constructor (which motorsport.constructor also gives). Teams themselves, and competitors with no team, read null. Available since 2026-11-24."
-          },
-          "activePeriods": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ActivePeriod"
-            },
-            "description": "Spans of years in which the team competed, where the source records them (Formula 1 constructors, for example); [] for most teams. Available since 2026-11-21."
           }
         },
         "required": [
@@ -35414,9 +35772,9 @@
           "sport",
           "country",
           "venue",
+          "colors",
           "members",
           "fullName",
-          "colors",
           "gender",
           "national",
           "kind",
@@ -35425,8 +35783,8 @@
           "record",
           "foundedOn",
           "motorsport",
-          "currentTeam",
-          "activePeriods"
+          "activePeriods",
+          "currentTeam"
         ],
         "additionalProperties": false
       },
@@ -35509,6 +35867,17 @@
             ],
             "description": "Weight class in the source’s wording (MMA: \"feather\", \"light\", \"bantam\", …)."
           },
+          "fightingStyle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "MMA: the fighter’s style in the source’s own word (\"mma\", …); null in other sports and when it is not given. Available since 2026-11-23."
+          },
           "birthplace": {
             "anyOf": [
               {
@@ -35577,17 +35946,6 @@
             ],
             "description": "Tennis: total prize money earned over the career."
           },
-          "fightingStyle": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "MMA: the fighter’s style in the source’s own word (\"mma\", …); null in other sports and when it is not given. Available since 2026-11-23."
-          },
           "underage": {
             "anyOf": [
               {
@@ -35598,6 +35956,19 @@
               }
             ],
             "description": "The source's junior marker: true for a competitor it lists as under age, false when it states the opposite, null when it is silent. Available since 2026-11-27."
+          },
+          "currentLeagueSince": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The date the competitor joined their present league: for an MMA fighter, the promotion they fight in (in the UFC since 2019-10-26, say). Null when the source gives no date; profiles saved earlier show null until they are read again. Available since 2026-12-01."
           }
         },
         "required": [
@@ -35607,14 +35978,15 @@
           "reachCm",
           "nickname",
           "weightClass",
+          "fightingStyle",
           "birthplace",
           "residence",
           "handedness",
           "turnedPro",
           "prizeMoneySeason",
           "prizeMoneyCareer",
-          "fightingStyle",
-          "underage"
+          "underage",
+          "currentLeagueSince"
         ],
         "additionalProperties": false
       },
@@ -36236,6 +36608,93 @@
             ],
             "description": "Football: the player’s stronger foot — left, right or both."
           },
+          "battingHand": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right",
+                  "switch"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cricket and baseball: the side the player bats from; switch marks a baseball switch hitter, who bats from both. Null in other sports and when unknown. Available since 2026-11-23."
+          },
+          "throwingHand": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Baseball: left- or right-handed thrower; null in other sports and when unknown. Available since 2026-11-23."
+          },
+          "weightKg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Body weight where the source records it (baseball, American football and a few more). Unit: kg. Available since 2026-11-23."
+          },
+          "deceased": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "true when the source records the player as deceased; null when it says nothing. Available since 2026-11-24."
+          },
+          "birthPlace": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Birthplace in the source’s words (\"Maracaibo, Venezuela\"); null if not known. Available since 2026-11-23."
+          },
+          "salary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Yearly salary, where the source carries one (mostly MLB players); null otherwise. Available since 2026-11-23."
+          },
+          "bowlingStyle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cricket: how the player bowls, in the source’s words (\"Right-arm fast\"); null in other sports and for players who do not bowl. Available since 2026-11-23."
+          },
           "dateOfBirth": {
             "anyOf": [
               {
@@ -36342,93 +36801,6 @@
               }
             ],
             "description": "Team the player currently belongs to."
-          },
-          "battingHand": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "left",
-                  "right",
-                  "switch"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Cricket and baseball: the side the player bats from; switch marks a baseball switch hitter, who bats from both. Null in other sports and when unknown. Available since 2026-11-23."
-          },
-          "throwingHand": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "left",
-                  "right"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Baseball: left- or right-handed thrower; null in other sports and when unknown. Available since 2026-11-23."
-          },
-          "bowlingStyle": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Cricket: how the player bowls, in the source’s words (\"Right-arm fast\"); null in other sports and for players who do not bowl. Available since 2026-11-23."
-          },
-          "weightKg": {
-            "anyOf": [
-              {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Body weight where the source records it (baseball, American football and a few more). Unit: kg. Available since 2026-11-23."
-          },
-          "birthPlace": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Birthplace in the source’s words (\"Maracaibo, Venezuela\"); null if not known. Available since 2026-11-23."
-          },
-          "salary": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Money"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Yearly salary, where the source carries one (mostly MLB players); null otherwise. Available since 2026-11-23."
-          },
-          "deceased": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "true when the source records the player as deceased; null when it says nothing. Available since 2026-11-24."
           }
         },
         "required": [
@@ -36445,6 +36817,13 @@
           "jerseyNumber",
           "heightCm",
           "preferredFoot",
+          "battingHand",
+          "throwingHand",
+          "weightKg",
+          "deceased",
+          "birthPlace",
+          "salary",
+          "bowlingStyle",
           "dateOfBirth",
           "country",
           "marketValue",
@@ -36454,14 +36833,7 @@
           "detailedPositions",
           "suspensions",
           "primaryPosition",
-          "team",
-          "battingHand",
-          "throwingHand",
-          "bowlingStyle",
-          "weightKg",
-          "birthPlace",
-          "salary",
-          "deceased"
+          "team"
         ],
         "additionalProperties": false
       },
@@ -36687,6 +37059,93 @@
             ],
             "description": "Football: the player’s stronger foot — left, right or both."
           },
+          "battingHand": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right",
+                  "switch"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cricket and baseball: the side the player bats from; switch marks a baseball switch hitter, who bats from both. Null in other sports and when unknown. Available since 2026-11-23."
+          },
+          "throwingHand": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Baseball: left- or right-handed thrower; null in other sports and when unknown. Available since 2026-11-23."
+          },
+          "weightKg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Body weight where the source records it (baseball, American football and a few more). Unit: kg. Available since 2026-11-23."
+          },
+          "deceased": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "true when the source records the player as deceased; null when it says nothing. Available since 2026-11-24."
+          },
+          "birthPlace": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Birthplace in the source’s words (\"Maracaibo, Venezuela\"); null if not known. Available since 2026-11-23."
+          },
+          "salary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Yearly salary, where the source carries one (mostly MLB players); null otherwise. Available since 2026-11-23."
+          },
+          "bowlingStyle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cricket: how the player bowls, in the source’s words (\"Right-arm fast\"); null in other sports and for players who do not bowl. Available since 2026-11-23."
+          },
           "dateOfBirth": {
             "anyOf": [
               {
@@ -36783,93 +37242,6 @@
             ],
             "description": "Basketball only: the specific spot the player is listed at — pointGuard, shootingGuard, smallForward, powerForward or center (PG / SG / SF / PF / C at the source); `position` stays the broader guard, forward or center group. Null in other sports, when the source gives no code, and for a player stored earlier until his next refresh. Available since 2026-11-25."
           },
-          "battingHand": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "left",
-                  "right",
-                  "switch"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Cricket and baseball: the side the player bats from; switch marks a baseball switch hitter, who bats from both. Null in other sports and when unknown. Available since 2026-11-23."
-          },
-          "throwingHand": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "left",
-                  "right"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Baseball: left- or right-handed thrower; null in other sports and when unknown. Available since 2026-11-23."
-          },
-          "bowlingStyle": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Cricket: how the player bowls, in the source’s words (\"Right-arm fast\"); null in other sports and for players who do not bowl. Available since 2026-11-23."
-          },
-          "weightKg": {
-            "anyOf": [
-              {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Body weight where the source records it (baseball, American football and a few more). Unit: kg. Available since 2026-11-23."
-          },
-          "birthPlace": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Birthplace in the source’s words (\"Maracaibo, Venezuela\"); null if not known. Available since 2026-11-23."
-          },
-          "salary": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Money"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Yearly salary, where the source carries one (mostly MLB players); null otherwise. Available since 2026-11-23."
-          },
-          "deceased": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "true when the source records the player as deceased; null when it says nothing. Available since 2026-11-24."
-          },
           "previousTeam": {
             "anyOf": [
               {
@@ -36920,6 +37292,13 @@
           "jerseyNumber",
           "heightCm",
           "preferredFoot",
+          "battingHand",
+          "throwingHand",
+          "weightKg",
+          "deceased",
+          "birthPlace",
+          "salary",
+          "bowlingStyle",
           "dateOfBirth",
           "country",
           "marketValue",
@@ -36929,13 +37308,6 @@
           "detailedPositions",
           "suspensions",
           "primaryPosition",
-          "battingHand",
-          "throwingHand",
-          "bowlingStyle",
-          "weightKg",
-          "birthPlace",
-          "salary",
-          "deceased",
           "previousTeam",
           "joinedOn",
           "club"
@@ -37456,23 +37828,6 @@
             ],
             "description": "Baseball: the player’s slot in the batting order."
           },
-          "statistics": {
-            "anyOf": [
-              {
-                "type": "object",
-                "additionalProperties": {
-                  "type": "number"
-                },
-                "propertyNames": {
-                  "type": "string"
-                }
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The player’s match statistics, using sport-specific camelCase keys from the same vocabulary as team statistics: whenever a key measures the same thing as a team StatItem, it shares that key (football minutesPlayed, passes, accuratePasses, shotsOnGoal, expectedGoals …; basketball points, fieldGoalsMade, fieldGoalsAttempted, secondsPlayed …; ice hockey goals, shotsOnGoal, penalties, plusMinus, savePercentage …). On NBA games played after 2026-11-22 21:00 UTC, a live box score adds `pointsFastBreak`, `pointsInPaint`, `pointsFromTurnovers` and `foulsDrawn` for the players it lists; other leagues lack them. In football matches the live tracker follows (MLS and the Champions League among them), from 2026-11-23 on: `injuries` and `cornerKicks` (corners he took), plus a goalkeeper’s `shotsFaced` (the opposition’s attempts during his time in goal) and `cleanSheet` (1 or 0, judged on the minutes he played; it reads 0 until the match is over), from a live box score supplied by a different provider, for the players it lists. The football penalty keys (penaltyWon, penaltyConceded, penaltyMiss, penaltyFaced, penaltySave) are listed in the data dictionary. Every …Percentage key is a share from 0 to 100 — ice-hockey save percentages too (94.1 rather than 0.941). Values are in seconds where the key name says so. Null if the player has no statistics."
-          },
           "baseballRoles": {
             "type": "array",
             "items": {
@@ -37492,6 +37847,23 @@
               }
             ],
             "description": "Baseball: the order players came into the game, as numbered in the source’s box score. Starters carry the lowest numbers and each substitute follows the moment he entered. Null in other sports. Available since 2026-11-23."
+          },
+          "statistics": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "propertyNames": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The player’s match statistics, using sport-specific camelCase keys from the same vocabulary as team statistics: whenever a key measures the same thing as a team StatItem, it shares that key (football minutesPlayed, passes, accuratePasses, shotsOnGoal, expectedGoals …; basketball points, fieldGoalsMade, fieldGoalsAttempted, secondsPlayed …; ice hockey goals, shotsOnGoal, penalties, plusMinus, savePercentage …). On NBA games played after 2026-11-22 21:00 UTC, a live box score adds `pointsFastBreak`, `pointsInPaint`, `pointsFromTurnovers` and `foulsDrawn` for the players it lists; other leagues lack them. In football matches the live tracker follows (MLS and the Champions League among them), from 2026-11-23 on: `injuries` and `cornerKicks` (corners he took), plus a goalkeeper’s `shotsFaced` (the opposition’s attempts during his time in goal) and `cleanSheet` (1 or 0, judged on the minutes he played; it reads 0 until the match is over), from a live box score supplied by a different provider, for the players it lists. The football penalty keys (penaltyWon, penaltyConceded, penaltyMiss, penaltyFaced, penaltySave) are listed in the data dictionary. Every …Percentage key is a share from 0 to 100 — ice-hockey save percentages too (94.1 rather than 0.941). Values are in seconds where the key name says so. Null if the player has no statistics."
           }
         },
         "required": [
@@ -37510,9 +37882,9 @@
           "ratingVersions",
           "star",
           "battingOrder",
-          "statistics",
           "baseballRoles",
-          "entrySequence"
+          "entrySequence",
+          "statistics"
         ],
         "additionalProperties": false
       },
@@ -40039,7 +40411,7 @@
         "properties": {
           "inning": {
             "$ref": "#/components/schemas/PeriodKey",
-            "description": "Innings key (inning1, inning2, …), matching ScoreSide.innings."
+            "description": "Innings key in match order (inning1, inning2, …): the match’s second innings is inning2 whichever side bats, the same keys as ScorecardInnings.inning. ScoreSide.innings uses per-side keys instead; see sideInning."
           },
           "battingSide": {
             "anyOf": [
@@ -40052,6 +40424,17 @@
             ],
             "description": "Side at bat during this innings."
           },
+          "sideInning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PeriodKey"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The key this innings has under its batting side’s ScoreSide.innings, counted from that side’s first innings (inning1). The match’s second innings is therefore inning2 here but inning1 under the second side’s score. Null when no batting side is known. Available since 2026-12-01."
+          },
           "overs": {
             "type": "array",
             "items": {
@@ -40063,6 +40446,7 @@
         "required": [
           "inning",
           "battingSide",
+          "sideInning",
           "overs"
         ],
         "additionalProperties": false
@@ -40974,7 +41358,7 @@
       },
       "DownAndDistance": {
         "type": "object",
-        "description": "American football: current down, distance and field position as tracked by the source (available since 2026-11-09). The live feed pushes an update after every play; fields not included in an update keep their previous value.",
+        "description": "American football: current down, distance and field position as tracked by the source (available since 2026-11-09). The live feed pushes an update after every play; fields not included in an update keep their previous value. Between plays and through a goal-to-go series the source leaves the down blank; the object then stays, with possession (and goalToGo) filled and the other fields null (since 2026-12-01).",
         "properties": {
           "down": {
             "anyOf": [
@@ -42899,7 +43283,7 @@
         "properties": {
           "inning": {
             "$ref": "#/components/schemas/PeriodKey",
-            "description": "Innings key in match order (inning1, inning2, …): the second innings of the match is always inning2, regardless of who bats. Uses the same keys as Points.innings."
+            "description": "Innings key in match order (inning1, inning2, …): the second innings of the match is always inning2, regardless of who bats. Uses the same keys as Points.innings. The batting side’s own key for it is sideInning."
           },
           "battingSide": {
             "anyOf": [
@@ -42911,6 +43295,17 @@
               }
             ],
             "description": "Side currently at bat."
+          },
+          "sideInning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PeriodKey"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The key this innings has under its batting side’s ScoreSide.innings, counted from that side’s first innings (inning1). Null when no batting side is known. Available since 2026-12-01."
           },
           "battingTeam": {
             "anyOf": [
@@ -43030,6 +43425,7 @@
         "required": [
           "inning",
           "battingSide",
+          "sideInning",
           "battingTeam",
           "bowlingTeam",
           "runs",
@@ -44311,28 +44707,6 @@
             ],
             "description": "Slug of the sport; null for venues, as a venue does not belong to a single sport."
           },
-          "country": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Country"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Where the hit belongs, for team, player, manager, referee and agency hits: for a national team the nation itself, for a player his nationality (since 2026-11-23). League and series hits whose category is a country carry that country too (since 2026-11-25). Null for the remaining types, for categories that are regions, tours or games, and when nothing is given."
-          },
-          "category": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "League and series hits: what the competition is filed under, in LeagueRef.category terms, be it a nation (\"Kazakhstan\"), a wider area (\"International\"), a tour or a video game title. Other hit types give null. Available since 2026-11-25."
-          },
           "gender": {
             "anyOf": [
               {
@@ -44343,17 +44717,6 @@
               }
             ],
             "description": "Filled for `team` hits (since 2026-11-04) and `league` hits (since 2026-11-25) with the same male / female / mixed value TeamDetail or LeagueDetail would give. Null for the other hit types and for a single athlete flagged mixed; a team that the source calls mixed by name, as in badminton team events, reads `mixed`."
-          },
-          "national": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Team hits: true for a national team, false for a club. Null for every other type. Available since 2026-11-23."
           },
           "image": {
             "anyOf": [
@@ -44377,6 +44740,72 @@
               }
             ],
             "description": "For player results, the club our data source currently lists them at (since 2026-11-04), and for manager results the team they manage (since 2026-11-24). Null for other types and for anyone without a team (free agents, retired)."
+          },
+          "fixture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SearchFixture"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Populated only for `fixture` results (since 2026-11-04) with the key facts of the match; null otherwise."
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Venue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Populated only for `venue` results (since 2026-11-04) with the venue’s city, country and capacity; null otherwise."
+          },
+          "race": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SearchRace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present on hits of type `race`: the season’s year, the first day and the country of the race. Null on every other type. Available since 2026-11-20."
+          },
+          "country": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Country"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the hit belongs, for team, player, manager, referee and agency hits: for a national team the nation itself, for a player his nationality (since 2026-11-23). League and series hits whose category is a country carry that country too (since 2026-11-25). Null for the remaining types, for categories that are regions, tours or games, and when nothing is given."
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "League and series hits: what the competition is filed under, in LeagueRef.category terms, be it a nation (\"Kazakhstan\"), a wider area (\"International\"), a tour or a video game title. Other hit types give null. Available since 2026-11-25."
+          },
+          "national": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Team hits: true for a national team, false for a club. Null for every other type. Available since 2026-11-23."
           },
           "position": {
             "anyOf": [
@@ -44421,39 +44850,6 @@
               }
             ],
             "description": "Player hits: true if the source has the player down as deceased; null for hits of another type or where the source is silent. Available since 2026-11-24."
-          },
-          "fixture": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SearchFixture"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Populated only for `fixture` results (since 2026-11-04) with the key facts of the match; null otherwise."
-          },
-          "venue": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Venue"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Populated only for `venue` results (since 2026-11-04) with the venue’s city, country and capacity; null otherwise."
-          },
-          "race": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SearchRace"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Present on hits of type `race`: the season’s year, the first day and the country of the race. Null on every other type. Available since 2026-11-20."
           }
         },
         "required": [
@@ -44462,19 +44858,19 @@
           "name",
           "slug",
           "sport",
-          "country",
-          "category",
           "gender",
-          "national",
           "image",
           "team",
+          "fixture",
+          "venue",
+          "race",
+          "country",
+          "category",
+          "national",
           "position",
           "positionCode",
           "retired",
-          "deceased",
-          "fixture",
-          "venue",
-          "race"
+          "deceased"
         ],
         "additionalProperties": false
       },
@@ -45316,7 +45712,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the match finished, as the source logged it; null until then and when it logged no time. A cricket Test or other multi-day match is in the date lists for every day from startTime to this. Fixtures saved before 2026-11-26 read null until they are fetched again. Available since 2026-11-26."
+            "description": "Same as on Fixture: when a finished match ended, as the source last changed it after the finish; null for any fixture not finished (until 2026-12-01 it could be the scheduled end). A cricket Test or other multi-day match is in the date lists for each day from startTime to endTime. Available since 2026-11-26."
           },
           "league": {
             "anyOf": [
@@ -45415,6 +45811,10 @@
               }
             ],
             "description": "Name of the group when the match is part of a group stage (\"Group A\", as in the round robin of the ATP Finals), otherwise null. The group’s matches are listed by /v2/leagues/{id}/groups/{groupId}/fixtures. Available since 2026-11-20."
+          },
+          "stale": {
+            "type": "boolean",
+            "description": "true for a match the source shows as running although it has gone quiet: no change in 45 minutes, and kick-off longer ago than any match in that sport could take. Football adds a second case (since 2026-11-29): 60 minutes without any change at half-time, while waiting for extra time or during the extra-time interval. Status and score are left exactly as the source reports them, and the flag drops again with the next change. Such a match is already missing from /v2/livescores and the WebSocket; the date, league, team and fixture endpoints still report the source's status, with this flag set, so treat it as finished rather than live. false otherwise. Available since 2026-11-23."
           },
           "stage": {
             "anyOf": [
@@ -45584,7 +45984,7 @@
                 "type": "null"
               }
             ],
-            "description": "Ranking of the home side as the source attaches it to the fixture. On UFC bouts: the fighter’s position in the division’s rankings when the bout took place, with 0 for the champion. Tennis players (since 2026-11-23): their ATP or WTA singles position, the one shown in the `atp` / `wta` lists of /v2/rankings rather than the live lists, taken from the source’s most recent reply about the match; doubles pairs and unranked players get null. Other sports (since 2026-11-23): the side’s own standing where the source keeps one, such as the world ranking of a rugby team. Since 2026-11-23 lists carry it as well, as the side’s present-day ranking. For a match that is over, /v2/fixtures/{id} gives the rank the side held on match day; since 2026-11-28 lists show that same match-day rank too, as soon as the fixture has been opened once with /v2/fixtures/{id}, and until then they keep today’s rank (MMA lists: null instead, since today’s rank is homeCurrentRanking). Null when no ranking is attached, as for most fixtures. Available since 2026-11-18."
+            "description": "Ranking of the home side as the source attaches it to the fixture. On UFC bouts: the fighter’s position in the division’s rankings when the bout took place, with 0 for the champion. Tennis players (since 2026-11-23): their ATP or WTA singles position, the one shown in the `atp` / `wta` lists of /v2/rankings rather than the live lists, taken from the source’s most recent reply about the match; doubles pairs and unranked players get null. Other sports (since 2026-11-23): the side’s own standing where the source keeps one, such as the world ranking of a rugby team. Since 2026-11-23 lists carry it as well, as the side’s present-day ranking. For a match that is over, /v2/fixtures/{id} gives the rank the side held on match day; since 2026-11-28 lists show that same match-day rank too, as soon as the fixture has been opened once with /v2/fixtures/{id}, and until then they keep today’s rank (MMA lists: null instead, since today’s rank is homeCurrentRanking). Null when no ranking is attached, as for most fixtures. MMA, since 2026-12-01: the fighter’s rank in the division the bout is fought at, and null for a fighter with no rank there (a featherweight No. 2 in a lightweight bout gets null); lists take it from the bout’s own record where we hold one, so they agree with the fixture read. Available since 2026-11-18."
           },
           "awayRanking": {
             "anyOf": [
@@ -45760,6 +46160,32 @@
             ],
             "description": "Cricket only: the TV (third) umpire, handled the same way as umpires."
           },
+          "currentBatterId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Same as on Fixture: during a live cricket innings, the current batter by our player id."
+          },
+          "currentBowlerId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Same as on Fixture: during a live cricket innings, the current bowler by our player id."
+          },
           "previousLegFixtureId": {
             "anyOf": [
               {
@@ -45819,7 +46245,7 @@
                 "type": "null"
               }
             ],
-            "description": "MMA and boxing: the bout’s card section, position on the card and weight class, if our data source lists them."
+            "description": "MMA and boxing: the bout’s card section, position on the card and weight class, if our data source lists them. In any list that returns MMA bouts, such as /v2/fixtures/main-events, the date lists or a fighter’s own fixtures, the card comes from the bout’s own record where we hold one, matching /v2/fixtures/{id}; before 2026-12-01 a list could show an older card."
           },
           "attendance": {
             "anyOf": [
@@ -45876,7 +46302,7 @@
                 "type": "null"
               }
             ],
-            "description": "American football only: down, distance and field position at this moment. It is null while the game is not in progress or interrupted, and in every other sport. Delivered live through WebSocket deltas. Available since 2026-11-09."
+            "description": "American football only: down, distance and field position at this moment. It is null while the game is not in progress or interrupted, and in every other sport. Delivered live through WebSocket deltas. Available since 2026-11-09. Since 2026-12-01 it no longer turns null when the source blanks the down between plays or for a goal-to-go series: the object stays in place, possession and goalToGo keep the values the source reports, and down, yardsToGo, ballOn, yardLine and playType read null. This holds for /v2/livescores, /v2/fixtures/{id} and the WebSocket deltas. It is null only when the source gives none of its fields. Each play’s goalToGo is in play-by-play."
           },
           "varCheck": {
             "anyOf": [
@@ -45903,10 +46329,6 @@
           "finalResultOnly": {
             "type": "boolean",
             "description": "`true` if our data source covers only the final result of this fixture, with no live score, clock or events during play (since 2026-11-09)."
-          },
-          "stale": {
-            "type": "boolean",
-            "description": "true for a match the source shows as running although it has gone quiet: no change in 45 minutes, and kick-off longer ago than any match in that sport could take. Football adds a second case (since 2026-11-29): 60 minutes without any change at half-time, while waiting for extra time or during the extra-time interval. Status and score are left exactly as the source reports them, and the flag drops again with the next change. Such a match is already missing from /v2/livescores and the WebSocket; the date, league, team and fixture endpoints still report the source's status, with this flag set, so treat it as finished rather than live. false otherwise. Available since 2026-11-23."
           },
           "awarded": {
             "anyOf": [
@@ -46027,32 +46449,6 @@
             ],
             "description": "true when the source keeps a heatmap per player for this match; null when it gives no answer either way. Available since 2026-11-27."
           },
-          "currentBatterId": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 9007199254740991,
-                "exclusiveMinimum": 0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Same as on Fixture: during a live cricket innings, the current batter by our player id."
-          },
-          "currentBowlerId": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 9007199254740991,
-                "exclusiveMinimum": 0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Same as on Fixture: during a live cricket innings, the current bowler by our player id."
-          },
           "playerMatch": {
             "anyOf": [
               {
@@ -46080,6 +46476,7 @@
           "levels",
           "tier",
           "group",
+          "stale",
           "stage",
           "home",
           "away",
@@ -46111,6 +46508,8 @@
           "toss",
           "umpires",
           "tvUmpire",
+          "currentBatterId",
+          "currentBowlerId",
           "previousLegFixtureId",
           "parentFixtureId",
           "matchesInTie",
@@ -46124,7 +46523,6 @@
           "varCheck",
           "bonus",
           "finalResultOnly",
-          "stale",
           "awarded",
           "durations",
           "awayFirst",
@@ -46135,8 +46533,6 @@
           "xgAvailable",
           "playerStatisticsAvailable",
           "playerHeatmapAvailable",
-          "currentBatterId",
-          "currentBowlerId",
           "playerMatch"
         ],
         "additionalProperties": false
@@ -47961,7 +48357,21 @@
                 "type": "null"
               }
             ],
-            "description": "Time on which the young-rider classification is based (total, in ms). Unit: milliseconds.",
+            "description": "Total time on which the young-rider classification is based, in ms. The source gives it for the classification’s leader only: every other rider has null here and the deficit in youngRiderGapMs (before 2026-12-01 this field carried that deficit). Unit: milliseconds.",
+            "unit": "milliseconds"
+          },
+          "youngRiderGapMs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How far the rider trails the young-rider classification’s leader, in ms. Available since 2026-12-01. Unit: milliseconds.",
             "unit": "milliseconds"
           }
         },
@@ -47972,7 +48382,8 @@
           "mountainsPosition",
           "mountainsPoints",
           "youngRiderPosition",
-          "youngRiderTimeMs"
+          "youngRiderTimeMs",
+          "youngRiderGapMs"
         ],
         "additionalProperties": false
       },
@@ -48906,6 +49317,66 @@
         ],
         "additionalProperties": false
       },
+      "InningsChange": {
+        "type": "object",
+        "description": "One innings of a `points` frame: the overs from its earliest changed over to the latest.",
+        "properties": {
+          "inning": {
+            "$ref": "#/components/schemas/PeriodKey",
+            "description": "Innings key in match order, as InningsBalls.inning on GET /v2/fixtures/{id}/points."
+          },
+          "battingSide": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Side"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Side at bat in this innings."
+          },
+          "sideInning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PeriodKey"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "This innings’ key under its batting side’s ScoreSide.innings (as InningsBalls.sideInning)."
+          },
+          "start": {
+            "type": "integer",
+            "description": "0-based index, within all overs of the innings, at which `overs` begins. Retain your first `start` overs of this innings, discard the rest and append `overs`. Normally the over being bowled (a new ball in it) or the length of your list (a fresh over); 0 for an innings you have not stored yet.",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "total": {
+            "type": "integer",
+            "description": "Current number of overs in the innings (start + overs.length). If `start` is beyond the end of your list, you are out of sync: reload GET /v2/fixtures/{id}/points.",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "overs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Over"
+            },
+            "description": "Overs from position `start` onwards, each complete with every ball bowled so far, in the form GET /v2/fixtures/{id}/points returns them."
+          }
+        },
+        "required": [
+          "inning",
+          "battingSide",
+          "sideInning",
+          "start",
+          "total",
+          "overs"
+        ],
+        "additionalProperties": false
+      },
       "LeagueDetail": {
         "type": "object",
         "description": "Full league profile from /v2/leagues/{id}: everything in LeagueRef, plus the league’s level, current champion, record title-holders and the divisions directly above and below. Host countries are given per season (/v2/leagues/{id}/seasons/{seasonId}).",
@@ -49071,6 +49542,13 @@
             },
             "description": "Leagues directly below — the destination of relegated teams; [] if none is listed."
           },
+          "relatedLeagues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeagueRef"
+            },
+            "description": "Competitions the source ties to this one: its pre-season, its postseason or a sister event run by the same body (the NFL lists NFL Preseason, NCAA Division I basketball lists March Madness). [] when there are none. Available since 2026-11-21."
+          },
           "currentSeasonStart": {
             "anyOf": [
               {
@@ -49120,13 +49598,6 @@
               }
             ],
             "description": "Tennis only: the most sets a match can run to, 3 or 5; null in other sports. Available since 2026-11-20."
-          },
-          "relatedLeagues": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/LeagueRef"
-            },
-            "description": "Competitions the source ties to this one: its pre-season, its postseason or a sister event run by the same body (the NFL lists NFL Preseason, NCAA Division I basketball lists March Madness). [] when there are none. Available since 2026-11-21."
           },
           "chairman": {
             "anyOf": [
@@ -49207,11 +49678,11 @@
           "mostTitlesTeams",
           "upperDivisions",
           "lowerDivisions",
+          "relatedLeagues",
           "currentSeasonStart",
           "currentSeasonEnd",
           "surface",
           "bestOf",
-          "relatedLeagues",
           "chairman",
           "owner",
           "foundedYear",
@@ -49255,32 +49726,6 @@
               }
             ],
             "description": "Country of the referee, if our data source provides it."
-          },
-          "dateOfBirth": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Birth date, if the source gives it. Available since 2026-11-23."
-          },
-          "firstLeagueDebut": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Date he first refereed a league match, when known. Available since 2026-11-23."
           },
           "games": {
             "anyOf": [
@@ -49357,6 +49802,32 @@
             ],
             "description": "Slug of the sport."
           },
+          "dateOfBirth": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Birth date, if the source gives it. Available since 2026-11-23."
+          },
+          "firstLeagueDebut": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Date he first refereed a league match, when known. Available since 2026-11-23."
+          },
           "competitions": {
             "type": "array",
             "items": {
@@ -49370,14 +49841,14 @@
           "name",
           "slug",
           "country",
-          "dateOfBirth",
-          "firstLeagueDebut",
           "games",
           "yellowCards",
           "redCards",
           "yellowRedCards",
           "image",
           "sport",
+          "dateOfBirth",
+          "firstLeagueDebut",
           "competitions"
         ],
         "additionalProperties": false
@@ -49564,17 +50035,6 @@
             ],
             "description": "Team currently under their management; null if they are out of work."
           },
-          "formerPlayer": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PlayerRef"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "If the manager also played and the source links his player page, its id for /v2/players/{id}; otherwise null. Available since 2026-11-23."
-          },
           "career": {
             "anyOf": [
               {
@@ -49585,6 +50045,17 @@
               }
             ],
             "description": "Overall career results across all jobs our data source covers."
+          },
+          "formerPlayer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlayerRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "If the manager also played and the source links his player page, its id for /v2/players/{id}; otherwise null. Available since 2026-11-23."
           },
           "stints": {
             "type": "array",
@@ -49605,8 +50076,8 @@
           "dateOfBirth",
           "preferredFormation",
           "team",
-          "formerPlayer",
           "career",
+          "formerPlayer",
           "stints"
         ],
         "additionalProperties": false
@@ -58962,6 +59433,58 @@
         ],
         "additionalProperties": false
       },
+      "WsPoints": {
+        "type": "object",
+        "description": "On fixture:{id} channels, while a cricket match is live: balls were added to an innings, in the form GET /v2/fixtures/{id}/points returns them. The server reads the list whenever the live score of an innings changes (runs, wickets or overs), a second time 3 s on if the ball has not reached the source’s list, every 10 s while at least one client is subscribed, and a last time after the finish. A frame is sent only when an over changed, and it starts at that over. Open to the plans that can call REST /points (Pro and up), on a fixture channel that itself needs Business or Enterprise. For the state before the first frame, call GET /v2/fixtures/{id}/points. Available since 2026-12-01.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "points"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "integer",
+            "description": "One more than the previous seq on this channel; the channel’s deltas use the same counter.",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "ts": {
+            "type": "integer",
+            "description": "Server timestamp in Unix milliseconds.",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "id": {
+            "type": "integer",
+            "description": "Fixture id assigned by DataSportsAPI.",
+            "maximum": 9007199254740991,
+            "exclusiveMinimum": 0
+          },
+          "sport": {
+            "type": "string",
+            "description": "Slug of the fixture’s sport."
+          },
+          "innings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InningsChange"
+            },
+            "description": "Each innings whose balls changed (normally a single one), starting at its first changed over."
+          }
+        },
+        "required": [
+          "type",
+          "channel",
+          "seq",
+          "ts",
+          "id",
+          "sport",
+          "innings"
+        ],
+        "additionalProperties": false
+      },
       "WsMomentum": {
         "type": "object",
         "description": "On fixture:{id} channels for football fixtures in play: the momentum graph has changed. The frame holds the complete object as returned by GET /v2/fixtures/{id}/momentum; with one point per minute, expect roughly one frame a minute. While anyone is subscribed the server checks every 10 s (since 2026-11-20), and once more after full time, and only sends a frame if something changed.",
@@ -61036,18 +61559,18 @@
         "enum": [
           "out",
           "outForSeason",
+          "injuredReserve",
           "dayToDay",
           "doubtful",
-          "injuredReserve",
           "other"
         ],
         "description": "The effect an ongoing injury has on selection.",
         "x-enumDescriptions": {
           "out": "Unavailable until the expected return date.",
           "outForSeason": "Sidelined for the remainder of the season (outForSeason in the source, observed on NBA squads on 2026-10-25).",
+          "injuredReserve": "Listed on injured reserve by the league (NHL, NFL; injuredReserve in the source, first noticed on NHL squads on 2026-11-22): unavailable, and barred from returning until the list’s minimum stay has passed. Available since 2026-11-23.",
           "dayToDay": "Day to day; could feature in the next match.",
           "doubtful": "A doubt for the next match.",
-          "injuredReserve": "Listed on injured reserve by the league (NHL, NFL; injuredReserve in the source, first noticed on NHL squads on 2026-11-22): unavailable, and barred from returning until the list’s minimum stay has passed. Available since 2026-11-23.",
           "other": "A status without a mapping yet; we log the source’s value."
         }
       },
