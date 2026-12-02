@@ -1037,7 +1037,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "only when sport is the sole filter: page index 0–99 (defaults to 0), each page covering 10 leagues. A league with no fixture that day can leave a page short or even empty, and numbered paging ends at page 99, that is 1,000 leagues, fewer than a busy football day holds; cursor has neither limit and gets to the last league of any day",
+            "description": "only when sport is the sole filter: page index 0–99 (defaults to 0), each page covering 10 leagues. Page n holds what the cursor walk reaches after n steps: the same leagues, with leagues that have no fixture that day skipped, so a deep page takes as long to build as walking there. Numbered paging ends at page 99, that is 1,000 leagues, fewer than a busy football day holds; cursor has neither limit and gets to the last league of any day",
             "schema": {
               "type": "integer",
               "minimum": 0,
@@ -2819,7 +2819,7 @@
           "fixtures"
         ],
         "summary": "Events",
-        "description": "The match’s incidents in chronological order, oldest first: goals, cards, substitutions, period markers and added-time announcements.\n\n**Note:** Returns an empty array if the fixture has no events (yet). For an injuryTime incident, addedMinute holds the number of added minutes announced. minute is null whenever the clock is not running — before kick-off, at half-time, for bench events and during a shoot-out — and on a goal the source logs without a time (all bandy goals, some floorball goals and a basketball game’s first baskets, listed since 2026-11-23). Shoot-out kicks are listed last, in the order taken: shootoutSequence numbers them 1…N across both sides, and shootoutRound gives the kick’s position (1st, 2nd, …) within the taker’s side. A period row marks the end of a period: its period is the one just completed, so the period currently in progress has no row; in set sports its homeScore / awayScore are the sets won up to that point. period is filled on every incident. A manager booked on the bench is named in `manager`, with the minute of play in `benchMinute` (since 2026-11-26). All fields appear on every incident, set to null where irrelevant to the type, and type and detail are closed enums. Football goals carry buildUp, the chain of actions that led to the goal — shots (saved, missed, off the woodwork, penalties saved or missed), passes, crosses, free kicks, tackles, interceptions and clearances — each step with its side, player and minute, start and end pitch positions, assist, body part and expected goals, and the goal itself as the last step; buildUp is [] on all other incidents and when the source provides none. In ice hockey a penalty (type suspension) carries reason, the infraction in words, plus infraction, a stable camelCase key for it (tripping, crossChecking, …), severity (minor, major, …), the length in durationSeconds, drawnBy, and servedBy, naming whoever sat in the box in place of the offender (typically when a goalie is penalised). An NHL goal also has seasonGoals, the scorer’s season total counting this goal, and seasonAssists, the season total of every assisting player in the same order as assists. Cricket ball-by-ball and the point-level rows of set sports are not part of this list. Refreshed every few seconds during a live match.\n\n**Plans:** Every plan, Free included.",
+        "description": "The match’s incidents in chronological order, oldest first: goals, cards, substitutions, period markers and added-time announcements.\n\n**Note:** Returns an empty array if the fixture has no events (yet). For an injuryTime incident, addedMinute holds the number of added minutes announced. minute is null whenever the clock is not running — before kick-off, at half-time, for bench events and during a shoot-out — and on a goal the source logs without a time (all bandy goals, some floorball goals and a basketball game’s first baskets, listed since 2026-11-23). Shoot-out kicks are listed last, in the order taken: shootoutSequence numbers them 1…N across both sides, and shootoutRound gives the kick’s position (1st, 2nd, …) within the taker’s side. A period row with live false marks the end of a period, and its period is the one just completed. Since 2026-12-02 the period currently in progress has a row too: the source’s own marker, last in the list with live true, carrying the source’s label for it (“2nd quarter”), the minute at which that period is due to end and the running score; once the period is over, the ended row takes its place at the same minute. Set sports get no such live row. In set sports a period row’s homeScore / awayScore are the sets won up to that point. period is filled on every incident. A manager booked on the bench is named in `manager`, with the minute of play in `benchMinute` (since 2026-11-26). All fields appear on every incident, set to null where irrelevant to the type, and type and detail are closed enums. Football goals carry buildUp, the chain of actions that led to the goal — shots (saved, missed, off the woodwork, penalties saved or missed), passes, crosses, free kicks, tackles, interceptions and clearances — each step with its side, player and minute, start and end pitch positions, assist, body part and expected goals, and the goal itself as the last step; buildUp is [] on all other incidents and when the source provides none. In ice hockey a penalty (type suspension) carries reason, the infraction in words, plus infraction, a stable camelCase key for it (tripping, crossChecking, …), severity (minor, major, …), the length in durationSeconds, drawnBy, and servedBy, naming whoever sat in the box in place of the offender (typically when a goalie is penalised). An NHL goal also has seasonGoals, the scorer’s season total counting this goal, and seasonAssists, the season total of every assisting player in the same order as assists. Cricket ball-by-ball and the point-level rows of set sports are not part of this list. Refreshed every few seconds during a live match.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -3364,7 +3364,7 @@
           "fixtures"
         ],
         "summary": "Head to head",
-        "description": "The two teams’ head-to-head record as the source tallies it, seen from this fixture’s home / away point of view, over their recent meetings (around the last ten) plus this fixture once it has finished. For the full list of meetings, call /v2/fixtures/{id}/h2h/fixtures.\n\n**Note:** If the teams have no recorded meeting, data is null rather than a 0/0/0 record. managerDuel holds only the counts of the two managers’ head-to-head as coaches, whichever clubs they were in charge of; it is null if they have never faced each other and in sports that have no managers. It does not say who the managers are — /v2/fixtures/{id}/managers does.\n\n**Plans:** Every plan, Free included.",
+        "description": "The two teams’ head-to-head record, seen from this fixture’s home / away point of view, over their ten most recent finished meetings that produced a result, this fixture counted once it has finished. The figures are the source’s, unless they clash with the meetings the source lists; then they are counted from those meetings, so they match /v2/fixtures/{id}/h2h/fixtures. For the full list of meetings, call that endpoint.\n\n**Note:** If the teams have no recorded meeting, data is null rather than a 0/0/0 record. managerDuel holds only the counts of the two managers’ head-to-head as coaches, whichever clubs they were in charge of; it is null if they have never faced each other and in sports that have no managers. It does not say who the managers are — /v2/fixtures/{id}/managers does.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -3713,7 +3713,7 @@
           "fixtures"
         ],
         "summary": "Head-to-head fixtures",
-        "description": "Every meeting of the two teams the source holds, past, live and scheduled, returned as fixtures sorted by kick-off (oldest first). Since 2026-11-26 the fixture you asked about is one of them; before that it was not, so the list held one meeting fewer than the source.\n\n**Note:** Each item carries all Fixture fields in their list form, so those only /v2/fixtures/{id} fills (referee and the like) are null. Meetings from before your plan’s history window are omitted, with meta.historyFrom giving the first day included. Teams that have never met produce an empty array. To show only the other meetings, drop the item whose id is the one in the path; a list cached before 2026-11-26 adds that fixture on its next refresh, within a day.\n\n**Plans:** Every plan, Free included.",
+        "description": "Every meeting of the two teams the source holds, past, live and scheduled, returned as fixtures sorted by kick-off, oldest first, the same order as a day’s or a round’s list (the source itself has them newest first). Since 2026-11-26 the fixture you asked about is one of them; before that it was not, so the list held one meeting fewer than the source.\n\n**Note:** Each item carries all Fixture fields in their list form, so those only /v2/fixtures/{id} fills (referee and the like) are null. Meetings from before your plan’s history window are omitted, with meta.historyFrom giving the first day included. Teams that have never met produce an empty array. To show only the other meetings, drop the item whose id is the one in the path; a list cached before 2026-11-26 adds that fixture on its next refresh, within a day.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -5950,7 +5950,7 @@
           "fixtures"
         ],
         "summary": "Current meeting",
-        "description": "The meeting of the fixture’s two sides that the source treats as the current one: the match they are playing now, otherwise the next one they will play. Asked about a finished match, it gives the return fixture.\n\n**Note:** The answer can be the fixture you asked about, when that match is in play or still to come. For the whole record of the two sides, past and scheduled, use /v2/fixtures/{id}/h2h/fixtures.\n\n**Plans:** Every plan, Free included.",
+        "description": "The meeting of the fixture’s two sides that the source treats as the current one: the match they are playing now, otherwise the next one they will play. Asked about a finished match, it gives the return fixture.\n\n**Note:** The answer can be the fixture you asked about: when that match is in play or still to come, or when it has finished and the source does not know the return match yet. It comes in its present state, exactly as /v2/fixtures/{id} would return it. For the whole record of the two sides, past and scheduled, use /v2/fixtures/{id}/h2h/fixtures.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -16573,7 +16573,7 @@
           "players"
         ],
         "summary": "Career",
-        "description": "The player’s career table, newest season first: statistics for each competition and season played at club and international level, either overall or split into regular season / playoffs where the league does so.\n\n**Note:** There is a row for each competition, season and type, so an NBA season yields two rows (regularSeason and playoffs). statistics shares its keys with /v2/players/{id}/statistics, and passing a row’s league and season ids to that endpoint returns the same figures. Seasons that finished before your plan’s history window are omitted.\n\n**Plans:** Every plan, Free included.",
+        "description": "The player’s career table, newest season first: statistics for each competition and season played at club and international level, either overall or split into regular season / playoffs where the league does so.\n\n**Note:** There is a row for each competition, season and type, so an NBA season yields two rows (regularSeason and playoffs). statistics shares its keys with /v2/players/{id}/statistics, and passing a row’s league and season ids to that endpoint returns the same figures. record tallies how his team did in the games he played for that row, as won, drawn and lost (football; null where the source has no tally). Seasons that finished before your plan’s history window are omitted.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -32948,7 +32948,7 @@
           },
           "stale": {
             "type": "boolean",
-            "description": "true for a match the source shows as running although it has gone quiet: no change in 45 minutes, and kick-off longer ago than any match in that sport could take. Football adds a second case (since 2026-11-29): 60 minutes without any change at half-time, while waiting for extra time or during the extra-time interval. Status and score are left exactly as the source reports them, and the flag drops again with the next change. Such a match is already missing from /v2/livescores and the WebSocket; the date, league, team and fixture endpoints still report the source's status, with this flag set, so treat it as finished rather than live. false otherwise. Available since 2026-11-23."
+            "description": "true for a match the source shows as running although it has gone quiet: no change in 45 minutes, and kick-off longer ago than any match in that sport could take. Football adds a second case (since 2026-11-29): 60 minutes without any change at half-time, while waiting for extra time or during the extra-time interval. A third case since 2026-12-02: the period clock is more than 30 minutes beyond the period’s length plus the most added time the source allows, and nothing has changed for 20 minutes. Status and score are left exactly as the source reports them, and the flag drops again with the next change. Such a match is already missing from /v2/livescores and the WebSocket; the date, league, team and fixture endpoints still report the source's status, with this flag set, so treat it as finished rather than live. false otherwise. Available since 2026-11-23."
           },
           "stage": {
             "anyOf": [
@@ -33917,7 +33917,7 @@
             "additionalProperties": {
               "type": "number"
             },
-            "description": "The score split by period and keyed by PeriodKey — goals per half, quarter or period; games per set in tennis; points per set in volleyball and table tennis; runs per inning in baseball. Extra periods are included too: football and futsal use `extra1` / `extra2`; American football, basketball, handball, ice hockey, water polo and others use `overtime`; baseball extra innings run from `period10` upwards (`overtime` only if the source reports extra-innings runs as one total). When the source’s breakdown is complete the values sum to `current`; it is occasionally incomplete (some baseball leagues omit innings, a few futsal matches lack a half), and ice hockey or floorball decided by a shoot-out is intentionally one goal short (see `current`). Rugby: the source provides the half scores only at full time; during play period1 is set at half-time (the score at that moment), and once the second half is under way period2 is current minus period1; if we first pick up a fixture after the break, both stay empty until the final whistle (the score at half-time remains readable on the period entry in /v2/fixtures/{id}/events). Esports uses one key per game (map), with a title-dependent meaning: Counter-Strike and Dota 2 usually store 1 for each map a side won and 0 for the rest (maps not played count as 0, through period5 in a best of 3), but on events the source follows round by round (best-of-one matches, and the PGL Major since 2026-11-25) the value is how many rounds the side took on that map (13 / 6); in League of Legends it is the side’s kill count in game N, so the values do not sum to `current`, which counts games won. Each game’s winner and score are on /fixtures/{id}/games. Empty when the source gives no breakdown."
+            "description": "The score split by period and keyed by PeriodKey — goals per half, quarter or period; games per set in tennis; points per set in volleyball and table tennis; runs per inning in baseball. Extra periods are included too: football and futsal use `extra1` / `extra2`; American football, basketball, handball, ice hockey, water polo and others use `overtime`; baseball extra innings run from `period10` upwards (`overtime` only if the source reports extra-innings runs as one total). When the source’s breakdown is complete the values sum to `current`; it is occasionally incomplete (some baseball leagues omit innings, a few futsal matches lack a half), and ice hockey or floorball decided by a shoot-out is intentionally one goal short (see `current`). Rugby: the source provides the half scores only at full time; during play period1 is set at half-time (the score at that moment), and once the second half is under way period2 is current minus period1; if we first pick up a fixture after the break, both stay empty until the final whistle (the score at half-time remains readable on the period entry in /v2/fixtures/{id}/events). Esports uses one key per game (map), with a title-dependent meaning: Counter-Strike and Dota 2 usually store 1 for each map a side won and 0 for the rest (maps not played count as 0, through period5 in a best of 3), but on events the source follows round by round (best-of-one matches, and the PGL Major since 2026-11-25) the value is how many rounds the side took on that map (13 / 6; when a map runs into overtime the source’s number may fall below the real round count, e.g. 13 against 15 on a map /games gives as 13–16); in League of Legends it is the side’s kill count in game N, so the values do not sum to `current`, which counts games won. Each game’s winner and score are on /fixtures/{id}/games. Empty when the source gives no breakdown."
           },
           "tieBreaks": {
             "type": "object",
@@ -38278,7 +38278,7 @@
                 "type": "null"
               }
             ],
-            "description": "Period in which the event took place. On period rows it is the period that just ended (ET → extra2, PEN → penalties, FT → period2 in football and period4 in basketball). On other rows it is the period bounded by the surrounding period rows, or the source’s own value when supplied; shoot-out kicks use penalties. A card shown to the bench takes the period its `benchMinute` falls in (since 2026-11-26). Null only if it cannot be determined (no period row yet and the period length for the sport is unknown)."
+            "description": "Period in which the event took place. On an ended period row it is the period that just ended (ET → extra2, PEN → penalties, FT → period2 in football and period4 in basketball); on the live period row it is the period now under way. On other rows it is the period bounded by the surrounding period rows, or the source’s own value when supplied; shoot-out kicks use penalties. A card shown to the bench takes the period its `benchMinute` falls in (since 2026-11-26). Null only if it cannot be determined (no period row yet and the period length for the sport is unknown)."
           },
           "player": {
             "anyOf": [
@@ -38503,6 +38503,10 @@
             ],
             "description": "For a card, why it was shown (\"Foul\", \"Violent conduct\"); for a suspension, the offence (\"Holding\"); for a missed penalty, how it was missed (\"Goalkeeper save\", \"Off target\")."
           },
+          "live": {
+            "type": "boolean",
+            "description": "Only ever true on a period row: the source’s marker for the period still in progress, labelled as the source labels it (\"1st half\", \"2nd quarter\"), its `minute` set to where that period is due to end and its scores showing the match so far. Once the period finishes, the row of its end takes its place. False on all other rows. Volleyball, table tennis, badminton and the other rally sports never get a live set row; their set rows hold sets won. Available since 2026-12-02."
+          },
           "rescinded": {
             "anyOf": [
               {
@@ -38601,6 +38605,7 @@
           "awayScore",
           "text",
           "reason",
+          "live",
           "rescinded",
           "confirmed",
           "shootoutSequence",
@@ -38817,7 +38822,7 @@
       },
       "H2H": {
         "type": "object",
-        "description": "The record of the two teams against each other; the endpoint answers null when there is none.",
+        "description": "The record of the two teams against each other, counted over their ten most recent finished meetings that had a result (this fixture joins them once it is over); the endpoint answers null when there is none. The counts are the source’s own unless they disagree with the meetings /v2/fixtures/{id}/h2h/fixtures returns, in which case they are worked out from those meetings.",
         "properties": {
           "homeWins": {
             "type": "integer",
@@ -45829,7 +45834,7 @@
           },
           "stale": {
             "type": "boolean",
-            "description": "true for a match the source shows as running although it has gone quiet: no change in 45 minutes, and kick-off longer ago than any match in that sport could take. Football adds a second case (since 2026-11-29): 60 minutes without any change at half-time, while waiting for extra time or during the extra-time interval. Status and score are left exactly as the source reports them, and the flag drops again with the next change. Such a match is already missing from /v2/livescores and the WebSocket; the date, league, team and fixture endpoints still report the source's status, with this flag set, so treat it as finished rather than live. false otherwise. Available since 2026-11-23."
+            "description": "true for a match the source shows as running although it has gone quiet: no change in 45 minutes, and kick-off longer ago than any match in that sport could take. Football adds a second case (since 2026-11-29): 60 minutes without any change at half-time, while waiting for extra time or during the extra-time interval. A third case since 2026-12-02: the period clock is more than 30 minutes beyond the period’s length plus the most added time the source allows, and nothing has changed for 20 minutes. Status and score are left exactly as the source reports them, and the flag drops again with the next change. Such a match is already missing from /v2/livescores and the WebSocket; the date, league, team and fixture endpoints still report the source's status, with this flag set, so treat it as finished rather than live. false otherwise. Available since 2026-11-23."
           },
           "stage": {
             "anyOf": [
@@ -53250,6 +53255,36 @@
         ],
         "additionalProperties": false
       },
+      "CareerRecord": {
+        "type": "object",
+        "description": "The results of a player’s team in the games he took part in, for one row of his career table (as the source’s career table counts them).",
+        "properties": {
+          "wins": {
+            "type": "integer",
+            "description": "Games his team won.",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "draws": {
+            "type": "integer",
+            "description": "Games that ended level.",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "losses": {
+            "type": "integer",
+            "description": "Games his team lost.",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "wins",
+          "draws",
+          "losses"
+        ],
+        "additionalProperties": false
+      },
       "PlayerCareerSeason": {
         "type": "object",
         "description": "One row of a player’s career table: their statistics for a single competition, season and type.",
@@ -53286,6 +53321,17 @@
             "propertyNames": {
               "type": "string"
             }
+          },
+          "record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CareerRecord"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How his team fared (wins, draws, losses) in the games he appeared in for this row. Available since 2026-12-02. null when the source has no such tally for the row, which for now means every sport but football."
           }
         },
         "required": [
@@ -53293,7 +53339,8 @@
           "season",
           "team",
           "type",
-          "statistics"
+          "statistics",
+          "record"
         ],
         "additionalProperties": false
       },
@@ -60591,6 +60638,10 @@
           "mid",
           "bot",
           "support",
+          "carry",
+          "offlane",
+          "softSupport",
+          "hardSupport",
           "other"
         ],
         "description": "Where a player plays, defined per sport; `positionCode` keeps the source’s letter code.",
@@ -60654,9 +60705,13 @@
           "libero": "Volleyball: libero (since 2026-11-23).",
           "top": "Esports, League of Legends: top laner (since 2026-11-24).",
           "jungle": "Esports, League of Legends: jungler (since 2026-11-24).",
-          "mid": "Esports, League of Legends: mid laner (since 2026-11-24).",
+          "mid": "Esports: mid laner in League of Legends, and position 2 in Dota 2 (since 2026-11-24).",
           "bot": "Esports, League of Legends: bottom laner, the AD carry (since 2026-11-24).",
           "support": "Esports, League of Legends: support (since 2026-11-24).",
+          "carry": "Esports, Dota 2 position 1: the carry on the safe lane (since 2026-12-02).",
+          "offlane": "Esports, Dota 2 position 3: the offlaner (since 2026-12-02).",
+          "softSupport": "Esports, Dota 2 position 4: the soft support (since 2026-12-02).",
+          "hardSupport": "Esports, Dota 2 position 5: the hard support (since 2026-12-02).",
           "other": "A code that has no mapping for this sport; the raw value stays in `positionCode`."
         }
       },
@@ -60764,7 +60819,7 @@
           "goal": "Any score, whether a goal, basket, try, touchdown, …; `detail` gives the kind. Points are not listed for set sports (volleyball, table tennis, badminton); the end of each set appears as a `period` row instead.",
           "card": "A card shown to a team official or a player.",
           "substitution": "A substitution in which playerIn comes on for playerOut.",
-          "period": "The end of a period, and nothing else: since 2026-10-23 a period still in progress gets no row. `period` names the period just finished, and `text` holds its scoreboard label (FT, HT, Q2, 2. set, 3rd period, …). The scores show the match score at that moment — for volleyball, table tennis and badminton the sets won so far; the points inside each set are given by /points and by the fixture’s `periods`.",
+          "period": "A period row. With `live` false it marks the end of a period: `period` names the period just finished. Since 2026-12-02 the period currently being played also has one, the source’s own marker, with `live` true: it is the last row of the list, its `minute` is where that period is due to end, and the ended row replaces it once the period is over (rally sports such as volleyball get none). `text` holds the scoreboard label (FT, HT, Q2, 2. set, 3rd period, …). The scores show the match score at that moment — for volleyball, table tennis and badminton the sets won so far; the points inside each set are given by /points and by the fixture’s `periods`.",
           "injuryTime": "Announcement of added time: `addedMinute` extra minutes following `minute`.",
           "varDecision": "The outcome of a video review, described by `detail`; `confirmed` means the original call was upheld.",
           "inGamePenalty": "A penalty kick taken during play that did not result in a goal (`detail` missed). A converted penalty is recorded as a `goal` with detail `penalty`.",
