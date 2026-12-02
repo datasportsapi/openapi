@@ -3,7 +3,7 @@
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "info": {
     "title": "DataSportsAPI",
-    "version": "2026-12-01",
+    "version": "2026-12-02",
     "summary": "Real-time sports data over REST for 25 sports — scores, schedules, lineups, match statistics, tables, and team, player and league profiles.",
     "description": "One consistent JSON contract for 25 sports: fixtures and live scores, lineups and statistics, standings, plus teams, players and leagues, delivered in real time over REST, WebSocket and webhooks, with an MCP server for AI assistants.\n\nSuccessful responses use a `{ data, meta? }` envelope; failures return `{ error: { code, message } }` under a matching HTTP status. All ids are DataSportsAPI ids. Each component schema documents its fields, units and enum values, as does the data model (https://datasportsapi.com/markdown/reference.md). The WebSocket stream, webhooks and widgets are documented at https://datasportsapi.com/docs/.\n\nAvailability: live. The Free plan allows 100 requests a day.",
     "contact": {
@@ -30368,7 +30368,7 @@
           "odds"
         ],
         "summary": "Fixture odds",
-        "description": "All markets the bookmaker offers on a fixture — result (1X2), double chance, draw no bet, winner, first to score, both teams to score, Asian handicap, handicap / point spread, goal / card / corner / points totals, the cricket toss winner, most sixes, a hundred / fifty in the match, and next goal (live). Each comes with opening and current prices in decimal and fractional form, the direction of the latest price change, its suspension state and, once the match is over, the winning selections. Available on Pro, Business and Enterprise plans.\n\n**Note:** An empty markets list with updatedAt null is a normal answer: the bookmaker has no prices for that fixture, which is common in minor leagues and for matches far in the future. Telling markets apart: key is fixed for the life of the fixture and is made of the kind plus, where they apply, :period, :line and :live (\"result\", \"result:half1\", \"totalGoals:2.5\", \"asianHandicap:-1.25\", \"winner:live\"). Match the markets of a WebSocket odds frame to the ones you hold by this key. line is the figure of a total or the handicap given to the HOME side, and a line that moves makes a market with a new key. Once the match is in play, two markets of a kind stand side by side: the in-play one (live: true, key ending …:live) and the pre-match one, now closed and frozen at its last prices before kick-off. Prices: decimal is 1 + fractional, rounded to 2 decimal places. Settlement: winning stays null until somebody settles the market, and settledBy names who did. \"source\" is the usual case, and the quick one: within minutes of the end it has flagged goal totals, winners and results. \"computed\" marks two football markets we have settled ourselves from the final result since 2026-11-12, never overriding a flag the source has set: an Asian handicap on a half line, judged on the regular-time score, and total cards on a half line, provided the match saw yellow cards only, all shown to players on the pitch, and its incidents and statistics agree. No other unsettled market will ever get a flag: its winning stays null. Our checks found such gaps on NBA games, where the point spread (handicap) and the first-quarter winner were still null hours after full time (2026-11-05), and in football, where days after the final whistle no finished fixture had its Asian handicaps or its total cards settled (2026-11-12). Whatever the flag says, a bet is decided by the bookmaker’s own rules. Freshness: REST copies are renewed every few seconds in play, and the odds:{id} channel delivers every price change.\n\n**Plans:** Requires Pro, Business or Enterprise; a Free or Starter key receives 403 endpoint_not_in_plan.",
+        "description": "All markets the bookmaker offers on a fixture — result (1X2), double chance, draw no bet, winner, first to score, both teams to score, Asian handicap, handicap / point spread, goal / card / corner / points totals, the cricket toss winner, most sixes, a hundred / fifty in the match, and next goal (live). Each comes with opening and current prices in decimal and fractional form, the direction of the latest price change, its suspension state and, once the match is over, the winning selections. Available on Pro, Business and Enterprise plans.\n\n**Note:** An empty markets list with updatedAt null is a normal answer: the bookmaker has no prices for that fixture, which is common in minor leagues and for matches far in the future. Telling markets apart: key is fixed for the life of the fixture and is made of the kind plus, where they apply, :period, :line and :live (\"result\", \"result:half1\", \"totalGoals:2.5\", \"asianHandicap:-1.25\", \"winner:live\"). Match the markets of a WebSocket odds frame to the ones you hold by this key. line is the figure of a total or the handicap given to the HOME side, and a line that moves makes a market with a new key. Once the match is in play, two markets of a kind stand side by side: the in-play one (live: true, key ending …:live) and the pre-match one, now closed and frozen at its last prices before kick-off. Prices: decimal is 1 + fractional, rounded to 2 decimal places. Settlement: winning stays null until somebody settles the market, and settledBy names who did. \"source\" is the usual case, and the quick one: within minutes of the end it has flagged goal totals, winners and results. \"computed\" marks football markets we settle ourselves from the final result, never overriding a flag the source has set, and only half lines on the whole match: since 2026-11-12 an Asian handicap, judged on the regular-time score, and total cards, provided the match saw yellow cards only, all shown to players on the pitch, and its incidents and statistics agree; now also total corners, taken from the statistics’ corner count for the whole match when it ended in regular time. No other unsettled market will ever get a flag: its winning stays null. Our checks found such gaps on NBA games, where the point spread (handicap) and the first-quarter winner were still null hours after full time (2026-11-05), and in football, where days after the final whistle no finished fixture had its Asian handicaps or its total cards settled (2026-11-12). Whatever the flag says, a bet is decided by the bookmaker’s own rules. Freshness: REST copies are renewed every few seconds in play, and the odds:{id} channel delivers every price change.\n\n**Plans:** Requires Pro, Business or Enterprise; a Free or Starter key receives 403 endpoint_not_in_plan.",
         "x-plans": [
           "business",
           "enterprise"
@@ -32846,7 +32846,7 @@
                 "type": "null"
               }
             ],
-            "description": "When a finished match ended: the moment the source last changed the fixture after the finish. Null for every fixture that is not finished, in every sport, and when the source logged no such moment. Before 2026-12-01 it could hold the source’s scheduled end, even ahead of the finish (a one-day international that was over early still read 16:00Z). A match spread over several days, such as a cricket Test, shows up in /v2/fixtures?date= for each day between startTime and endTime. Fixtures saved before 2026-11-26 read null until they are fetched again. Available since 2026-11-26."
+            "description": "When a finished match ended. If we followed the match live, it is the finish as we recorded it; otherwise it is the source’s last change to the fixture, kept only when that falls within a believable length of match after the start (judged by how many periods the sport has and how long each lasts, or, for sports played in sets, by how long a match there normally takes). Cricket matches take the end as the source records it. Null for every fixture that is not finished, in every sport, and whenever the end cannot be pinned down with confidence. Before 2026-12-01 it could hold the source’s scheduled end, even ahead of the finish (a one-day international that was over early still read 16:00Z). A match spread over several days, such as a cricket Test, shows up in /v2/fixtures?date= for each day between startTime and endTime. Fixtures saved before 2026-11-26 read null until they are fetched again. Available since 2026-11-26."
           },
           "league": {
             "anyOf": [
@@ -33907,7 +33907,7 @@
                 "type": "null"
               }
             ],
-            "description": "The headline score you would see on a scoreboard: goals, points, sets won (tennis / volleyball) or runs (cricket, baseball), counting extra time / overtime. Shoot-out goals are excluded and reported in `penalties` instead — except in ice hockey and, since 2026-11-23, floorball, where the shoot-out winner is given one extra goal (3-3 after overtime becomes 3-4). Once a match is under way neither side is null: a side still waiting for its first score reads 0 (since 2026-11-24; earlier, lists and frames could show null). Before the start, for fights (MMA keeps no score) and for fixtures whose coverage was canceled, it is null."
+            "description": "The headline score you would see on a scoreboard: goals, points, sets won (tennis / volleyball) or runs (cricket, baseball), counting extra time / overtime. Cricket super overs are left out too (since 2026-12-02): `current` holds the regulation total, so a tie later settled in a super over reads 133 v 133, and the super-over runs sit in `innings` under an entry with `superOver` true. Shoot-out goals are excluded and reported in `penalties` instead — except in ice hockey and, since 2026-11-23, floorball, where the shoot-out winner is given one extra goal (3-3 after overtime becomes 3-4). Once a match is under way neither side is null: a side still waiting for its first score reads 0 (since 2026-11-24; earlier, lists and frames could show null). Before the start, for fights (MMA keeps no score) and for fixtures whose coverage was canceled, it is null."
           },
           "periods": {
             "type": "object",
@@ -34005,7 +34005,7 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/CricketInnings"
             },
-            "description": "Cricket: this side’s innings, numbered from the side’s own point of view: inning1 is the first time this side batted, whether it went in first or second (in a one-innings match each side has inning1 only). /points and /scorecard count innings in match order instead and give this per-side key as sideInning. Empty in other sports."
+            "description": "Cricket: this side’s innings, numbered from the side’s own point of view: inning1 is the first time this side batted, whether it went in first or second (in a one-innings match each side has inning1 only; when a tie goes to a super over, that over is the side’s inning2, marked `superOver`). /points and /scorecard count innings in match order instead and give this per-side key as sideInning. Empty in other sports."
           },
           "hits": {
             "anyOf": [
@@ -34127,7 +34127,7 @@
                 "type": "null"
               }
             ],
-            "description": "Only on a chasing innings: the runs this side has to reach to win, worked out as the opponents’ runs minus this side’s earlier innings, plus one. We compute it from the scores because the source sends none, so a target the officials revise (rain, DLS) is not reflected. Null when the innings is not a chase. Available since 2026-12-01."
+            "description": "Only on a chasing innings: the runs this side has to reach to win, worked out as the opponents’ runs minus this side’s earlier innings, plus one, ignoring super-over runs when the regulation chase is set. Each super over then has a target of its own: one run more than the opponents made in their matching super over (since 2026-12-02). We compute it from the scores because the source sends none, so a target the officials revise (rain, DLS) is not reflected. Null when the innings is not a chase. Available since 2026-12-01."
           },
           "requiredRunRate": {
             "anyOf": [
@@ -34140,6 +34140,10 @@
               }
             ],
             "description": "Only on a chasing innings of a limited-overs match: runs still needed per remaining over, derived from target, runs and the balls left (allotted overs = target ÷ targetRunRate). Null outside a chase, once the target is passed, once the balls run out, and whenever the allotted overs are unknown. Available since 2026-12-01."
+          },
+          "superOver": {
+            "type": "boolean",
+            "description": "True when this innings is a super over, the one-over decider each side bats after a limited-overs match ends level (a second one follows if that is level too). A super over’s runs stay out of ScoreSide.current, which keeps the score of regulation play. False on every ordinary innings. Since 2026-12-02."
           }
         },
         "required": [
@@ -34149,7 +34153,8 @@
           "runRate",
           "targetRunRate",
           "target",
-          "requiredRunRate"
+          "requiredRunRate",
+          "superOver"
         ],
         "additionalProperties": false
       },
@@ -34252,7 +34257,7 @@
                 "type": "null"
               }
             ],
-            "description": "Stop clock: true while the game clock is ticking."
+            "description": "Stop clock: true while the game clock is ticking. Comes back false once the source has gone quiet on a ticking clock: when carrying the clock on from its last reading would take it beyond the current period’s end by more than max(2 min, ¼ of the period length), it is treated as stopped."
           },
           "runningUpdatedAt": {
             "anyOf": [
@@ -35274,7 +35279,7 @@
                 "type": "null"
               }
             ],
-            "description": "The headline score you would see on a scoreboard: goals, points, sets won (tennis / volleyball) or runs (cricket, baseball), counting extra time / overtime. Shoot-out goals are excluded and reported in `penalties` instead — except in ice hockey and, since 2026-11-23, floorball, where the shoot-out winner is given one extra goal (3-3 after overtime becomes 3-4). Before the start, and for fixtures whose coverage was canceled, it is null."
+            "description": "The headline score you would see on a scoreboard: goals, points, sets won (tennis / volleyball) or runs (cricket, baseball), counting extra time / overtime. Cricket super overs are left out too (since 2026-12-02): `current` holds the regulation total, so a tie later settled in a super over reads 133 v 133, and the super-over runs sit in `innings` under an entry with `superOver` true. Shoot-out goals are excluded and reported in `penalties` instead — except in ice hockey and, since 2026-11-23, floorball, where the shoot-out winner is given one extra goal (3-3 after overtime becomes 3-4). Before the start, and for fixtures whose coverage was canceled, it is null."
           },
           "normalTime": {
             "anyOf": [
@@ -40435,6 +40440,10 @@
             ],
             "description": "The key this innings has under its batting side’s ScoreSide.innings, counted from that side’s first innings (inning1). The match’s second innings is therefore inning2 here but inning1 under the second side’s score. Null when no batting side is known. Available since 2026-12-01."
           },
+          "superOver": {
+            "type": "boolean",
+            "description": "True when this innings is a super over, the one-over decider each side bats after a limited-overs match ends level (a second one follows if that is level too). A super over’s runs stay out of ScoreSide.current, which keeps the score of regulation play. False on every ordinary innings. Since 2026-12-02."
+          },
           "overs": {
             "type": "array",
             "items": {
@@ -40447,6 +40456,7 @@
           "inning",
           "battingSide",
           "sideInning",
+          "superOver",
           "overs"
         ],
         "additionalProperties": false
@@ -43307,6 +43317,10 @@
             ],
             "description": "The key this innings has under its batting side’s ScoreSide.innings, counted from that side’s first innings (inning1). Null when no batting side is known. Available since 2026-12-01."
           },
+          "superOver": {
+            "type": "boolean",
+            "description": "True when this innings is a super over, the one-over decider each side bats after a limited-overs match ends level (a second one follows if that is level too). A super over’s runs stay out of ScoreSide.current, which keeps the score of regulation play. False on every ordinary innings. Since 2026-12-02."
+          },
           "battingTeam": {
             "anyOf": [
               {
@@ -43426,6 +43440,7 @@
           "inning",
           "battingSide",
           "sideInning",
+          "superOver",
           "battingTeam",
           "bowlingTeam",
           "runs",
@@ -45712,7 +45727,7 @@
                 "type": "null"
               }
             ],
-            "description": "Same as on Fixture: when a finished match ended, as the source last changed it after the finish; null for any fixture not finished (until 2026-12-01 it could be the scheduled end). A cricket Test or other multi-day match is in the date lists for each day from startTime to endTime. Available since 2026-11-26."
+            "description": "Same as on Fixture: when a finished match ended, from our own live record of the finish, else from the source’s last change when that sits within a believable match length after the start (cricket: the source’s own record); null for any fixture not finished and whenever the end is uncertain (until 2026-12-01 it could be the scheduled end). A cricket Test or other multi-day match is in the date lists for each day from startTime to endTime. Available since 2026-11-26."
           },
           "league": {
             "anyOf": [
@@ -49347,6 +49362,10 @@
             ],
             "description": "This innings’ key under its batting side’s ScoreSide.innings (as InningsBalls.sideInning)."
           },
+          "superOver": {
+            "type": "boolean",
+            "description": "Whether this innings is a super over, as InningsBalls.superOver on GET /v2/fixtures/{id}/points. Since 2026-12-02."
+          },
           "start": {
             "type": "integer",
             "description": "0-based index, within all overs of the innings, at which `overs` begins. Retain your first `start` overs of this innings, discard the rest and append `overs`. Normally the over being bowled (a new ball in it) or the length of your list (a fresh over); 0 for an innings you have not stored yet.",
@@ -49371,6 +49390,7 @@
           "inning",
           "battingSide",
           "sideInning",
+          "superOver",
           "start",
           "total",
           "overs"
@@ -57164,7 +57184,7 @@
                 "type": "null"
               }
             ],
-            "description": "Who set the `winning` flags of its choices: `source` (the bookmaker’s own flags) or `computed` (settled on our side from the final result, since the bookmaker never sends flags for it — football Asian handicaps on half lines, judged on the regular-time score, and total cards when every card of the match was a yellow one shown to a player on the pitch and the incidents agree with the statistics). Null while nobody has settled it. Since 2026-11-12."
+            "description": "Who set the `winning` flags of its choices: `source` (the bookmaker’s own flags) or `computed` (settled on our side from the final result, since the bookmaker never sends flags for it — in football, Asian handicaps judged on the regular-time score; total cards when every card of the match was a yellow one shown to a player on the pitch and the incidents agree with the statistics; and total corners, counted from the statistics’ corners for the whole match once it was decided in regular time. Only half lines on the whole match are settled this way). Null while nobody has settled it. Since 2026-11-12."
           }
         },
         "required": [
@@ -60323,6 +60343,7 @@
           "overtime",
           "penalties",
           "goldenSet",
+          "superOver",
           "walkover",
           "retired",
           "defaulted"
@@ -60333,6 +60354,7 @@
           "overtime": "Settled in overtime, extra time or extra innings (shown upstream as “AET”).",
           "penalties": "Settled by a penalty shoot-out (shown upstream as “AP”).",
           "goldenSet": "Settled by a golden set, in volleyball.",
+          "superOver": "Cricket: the sides finished level and a super over decided it. The source still sends its ordinary “Ended” status code here; we tell from the innings that a super over was played. Since 2026-12-02.",
           "walkover": "Result awarded with no match played.",
           "retired": "A side withdrew partway through the match (tennis).",
           "defaulted": "A side was defaulted or disqualified."
