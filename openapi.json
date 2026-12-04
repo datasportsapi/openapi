@@ -3,7 +3,7 @@
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "info": {
     "title": "DataSportsAPI",
-    "version": "2026-12-03",
+    "version": "2026-12-04",
     "summary": "Real-time sports data over REST for 25 sports — scores, schedules, lineups, match statistics, tables, and team, player and league profiles.",
     "description": "One consistent data model for 25 sports: fixtures and live scores, lineups and statistics, standings, plus teams, players and leagues, delivered in real time over REST, WebSocket and webhooks, with an MCP server your AI assistant connects to.\n\nSuccessful responses use a `{ data, meta? }` envelope; failures return `{ error: { code, message } }` under a matching HTTP status. All ids are DataSportsAPI ids. Each component schema documents its fields, units and enum values, as does the data model (https://datasportsapi.com/markdown/reference.md). The WebSocket stream, webhooks and widgets are documented at https://datasportsapi.com/docs/.\n\nAvailability: live. The Free plan allows 100 requests a day.",
     "contact": {
@@ -4068,7 +4068,7 @@
           "fixtures"
         ],
         "summary": "Momentum",
-        "description": "Attack-momentum curve (football, plus any other sport where the source draws one) with a point for every minute: positive values mean home pressure, negative values away pressure. Tennis uses games instead — a value per game (positive when the home player took it) plus a flag for whether serve was broken.\n\n**Note:** points is filled for football, basketball and ice hockey in covered leagues; games is filled for tennis only (where points stays empty) and is empty for all other sports. Both lists are empty before kick-off and when no graph exists. Football gives each added-time minute its own point: minute stays at the last minute of the period (45 or 90) and addedMinute runs 1, 2, …; in normal time addedMinute is null. In other sports (basketball, handball, …) a minute value ending in .5 can mark the end of a period — 45.5 is half-time. Football and ice hockey have used the curve the source draws on its own website since 2026-11-04 (see the changelog).\n\n**Plans:** Requires Pro, Business or Enterprise; a Free or Starter key receives 403 endpoint_not_in_plan.",
+        "description": "A momentum curve with a point for each minute, and a `kind` field telling you what the numbers stand for. pressure (football, ice hockey): how hard each side is attacking, from −100 to 100, above zero when the home side has the upper hand and below zero when the away side does; it has nothing to do with the score. scoreDifference (basketball, handball, American football, Australian rules): the home score minus the away score at every minute of the game clock, with no upper or lower bound; it is computed from the score and is the series to plot. gameDominance (tennis): no minutes at all, but one value per game (above zero when the home player took it) plus a flag for whether serve was broken.\n\n**Note:** kind exists since 2026-12-04 and takes one of four values: pressure, scoreDifference, gameDominance, or unverified for a sport whose curve the source draws but whose meaning has not been checked yet (there, only the sign is safe to read: above zero leans to the home side). points carries the curve in covered leagues of football and ice hockey (pressure) and of basketball, handball, American football and Australian rules (scoreDifference); games is used by tennis only, which leaves points empty, and stays empty in every other sport. Before kick-off, or when no curve exists, both lists are empty. Each scoreDifference point is the margin once that minute is over, so minute 12 of an NBA game is the score at the end of the first quarter. Football gives each added-time minute its own point: minute stays at the last minute of the period (45 or 90) and addedMinute runs 1, 2, …; in normal time addedMinute is null. In other sports (basketball, handball, …) a minute value ending in .5 can mark the end of a period — 45.5 is half-time. Football and ice hockey have used the curve the source draws on its own website since 2026-11-04 (see the changelog).\n\n**Plans:** Requires Pro, Business or Enterprise; a Free or Starter key receives 403 endpoint_not_in_plan.",
         "x-plans": [
           "pro",
           "business",
@@ -34283,6 +34283,17 @@
               }
             ],
             "description": "The way the result was reached. Only set when `type` is finished; null otherwise."
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The source’s own explanation of why the match is in its current state, as free English text — “Frozen pitch” on a postponed match, say. Fit for display, never for branching. Null when the source offers none (the usual case), when a status change arrives without one, and on fixtures stored before 2026-12-04 until they are next refreshed. Available since 2026-12-04."
           }
         },
         "required": [
@@ -34291,7 +34302,8 @@
           "code",
           "description",
           "period",
-          "finish"
+          "finish",
+          "reason"
         ],
         "additionalProperties": false
       },
@@ -35063,9 +35075,19 @@
                     "type": "null"
                   }
                 ]
+              },
+              "reason": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
-            "description": "Status fields that were modified. A status change always repeats type, phase and finish, plus period when it is known.",
+            "description": "Status fields that were modified. A status change always repeats type, phase and finish, plus period when it is known. Since 2026-12-04 it includes reason whenever the source provides one; when a later status code leaves the old reason behind, reason arrives as null.",
             "additionalProperties": false
           },
           "startTime": {
@@ -38105,7 +38127,7 @@
                 "type": "null"
               }
             ],
-            "description": "Basketball: true for the players on the floor at this moment (five per side during play) and false for everyone else, going by the most recent lineup the source supplied. Lineups are re-read about every 20 seconds while a game is on, so a substitution can lag by that much; once the game is over it marks the five who finished it. Null in sports the source does not send it for (every one seen so far besides basketball) and on lineups stored before 2026-12-03 until they are refreshed. WebSocket lineups frames carry it too. Available since 2026-12-03."
+            "description": "Basketball: true for the players on the floor at this moment (five per side during play) and false for everyone else, going by the most recent lineup the source supplied. Lineups are re-read about every 20 seconds while a game is on, so a substitution can lag by that much; once the game is over every player reads false, because the source stops setting the flag once the game ends (null if the game’s lineups were first read after it had ended). Null in sports the source does not send it for (every one seen so far besides basketball) and on lineups stored before 2026-12-03 until they are refreshed. WebSocket lineups frames carry it too. Available since 2026-12-03."
           },
           "heightCm": {
             "anyOf": [
@@ -39906,8 +39928,12 @@
       },
       "Momentum": {
         "type": "object",
-        "description": "Values for drawing a momentum chart: one per game in tennis, one per minute in football, basketball, handball, ice hockey and the like.",
+        "description": "Values for drawing a momentum chart, one per minute or, in tennis, one per game; `kind` tells you whether they track attacking pressure (football, ice hockey), the running score margin (basketball, handball, American football, Australian rules) or how each game went (tennis).",
         "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/MomentumKind",
+            "description": "What the series stands for, so a chart can choose its label and scale: pressure in football and ice hockey (−100…100), scoreDifference in basketball, handball, American football and Australian rules (home minus away points with no bounds, computed from the score — the series to plot), gameDominance in tennis (a value for every game, listed in `games`). Available since 2026-12-04."
+          },
           "points": {
             "type": "array",
             "items": {
@@ -39942,7 +39968,7 @@
               ],
               "additionalProperties": false
             },
-            "description": "One value for every minute, in match order; points in added time come after the final minute of their period."
+            "description": "One value for every minute, in match order; points in added time come after the final minute of their period. minute counts the game clock from 1 (basketball 1–48 across four 12-minute quarters, the NFL 1–60, ice hockey overtime carrying on from 61); in football’s added time it holds the period’s last regulation minute (45, 90) and addedMinute gives the extra minute. How to read value depends on `kind`: for pressure it runs −100…100, above zero while the home side is pressing and below zero while the away side is; for scoreDifference it is the home points minus the away points once that minute is over, without bounds (−12 in an NBA game means the visitors are 12 ahead). Whatever the kind, a positive value leans to the home side."
           },
           "periodLengthMinutes": {
             "anyOf": [
@@ -40026,6 +40052,7 @@
           }
         },
         "required": [
+          "kind",
           "points",
           "periodLengthMinutes",
           "periodCount",
@@ -58573,7 +58600,7 @@
                 "type": "null"
               }
             ],
-            "description": "Basketball: period in which it happened (period1…period4, overtime). Null for other sports."
+            "description": "Basketball: period in which it happened (period1…period4, overtime). Football periodStatus rows: the period the row opens or closes (period1, period2, extra1, extra2, penalties). Null in every other case."
           },
           "set": {
             "anyOf": [
@@ -58676,7 +58703,7 @@
                 "type": "null"
               }
             ],
-            "description": "Result, in camelCase: complete / incomplete for passes; onTarget, offTarget, blocked, woodwork, deflectedOffTarget and more for shots; made / missed in basketball."
+            "description": "Result, in camelCase: complete / incomplete for passes; onTarget, offTarget, blocked, woodwork, deflectedOffTarget and more for shots; made / missed in basketball; on football periodStatus rows, inProgress when the period starts and finished when it ends."
           },
           "goalType": {
             "anyOf": [
@@ -60094,7 +60121,7 @@
       },
       "WsPlayByPlay": {
         "type": "object",
-        "description": "On fixture:{id} channels, while a football, basketball or American football (since 2026-11-25) match is live: lines were added to or edited in the play-by-play text from our data source. While at least one client is subscribed the server re-reads REST every 10 s (every 20 s before 2026-11-18; the source’s own page updates every 15–20 s), and once more after full time. A frame is sent only when the list differs, and it starts at the first entry that changed. For the state before the first frame, call GET /v2/fixtures/{id}/play-by-play.",
+        "description": "On fixture:{id} channels, while a football, basketball or American football (since 2026-11-25) match is live: lines were added to or edited in the play-by-play text from our data source. While at least one client is subscribed the server re-reads REST every 10 s (every 20 s before 2026-11-18; the source’s own page updates every 15–20 s), and once more after full time. A frame is sent only when the list differs, and it starts at the first entry that changed. In American football each play is also pushed the moment the source’s play tracker reports it, within about a second, well before the commentary lists it (roughly 50 s later). An early entry like that leaves down, yardsToGo, goalToGo, ballOn and drive null, while its text, clock, type, side and possession are filled in; when the commentary lists the play, the entry is replaced in the same place in the list. GET /v2/fixtures/{id}/play-by-play returns the commentary only, so a frame’s `total` can run ahead of it by those early plays. For the state before the first frame, call GET /v2/fixtures/{id}/play-by-play.",
         "properties": {
           "type": {
             "type": "string",
@@ -60253,7 +60280,7 @@
           },
           "momentum": {
             "$ref": "#/components/schemas/Momentum",
-            "description": "The momentum graph: a value per game in tennis, or per minute in football, basketball, handball, ice hockey and the like."
+            "description": "The momentum graph, per minute or (tennis) per game; `kind` says whether it shows attacking pressure, the running score margin or how each game went."
           }
         },
         "required": [
@@ -61723,6 +61750,22 @@
         "x-enumDescriptions": {
           "pitcher": "Chosen for pitching; the statistics use pitching keys.",
           "batter": "Chosen for batting; the statistics use batting keys."
+        }
+      },
+      "MomentumKind": {
+        "type": "string",
+        "enum": [
+          "pressure",
+          "scoreDifference",
+          "gameDominance",
+          "unverified"
+        ],
+        "description": "What the values of a momentum series stand for; fixed per sport.",
+        "x-enumDescriptions": {
+          "pressure": "How hard each side is attacking, minute by minute, from −100 to 100: above zero the home side is on top, below zero the away side. Independent of the score (football, ice hockey).",
+          "scoreDifference": "How far the home side is ahead or behind on the scoreboard as each minute of the game clock ends: home points minus away points, with no bounds (above zero the home side leads). Computed from the score; the series to plot (basketball, handball, American football, Australian rules).",
+          "gameDominance": "Tennis: a value per game in `games`, from −100 to 100, above zero when the home player won it; the bigger the number, the harder fought or more decisive the game. `points` stays empty.",
+          "unverified": "The source plots a curve for this sport, but what it measures has not been checked yet; trust only the sign (above zero leans to the home side)."
         }
       },
       "BaseballRole": {
