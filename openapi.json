@@ -3,7 +3,7 @@
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "info": {
     "title": "DataSportsAPI",
-    "version": "2026-12-07",
+    "version": "2026-12-09",
     "summary": "Real-time sports data over REST for 25 sports — scores, schedules, lineups, match statistics, tables, and team, player and league profiles.",
     "description": "One consistent data model for 25 sports: fixtures and live scores, lineups and statistics, standings, plus teams, players and leagues, delivered in real time over REST, WebSocket and webhooks, with an MCP server your AI assistant connects to.\n\nSuccessful responses use a `{ data, meta? }` envelope; failures return `{ error: { code, message } }` under a matching HTTP status. All ids are DataSportsAPI ids. Each component schema documents its fields, units and enum values, as does the data model (https://datasportsapi.com/markdown/reference.md). The WebSocket stream, webhooks and widgets are documented at https://datasportsapi.com/docs/.\n\nAvailability: live. Free is a 3-day trial with 500 requests a day and no card. When it ends, your keys pause until you choose a paid plan; from then on they run again, with nothing to change in your code. Paused keys answer 402 free_trial_ended.",
     "contact": {
@@ -2939,7 +2939,7 @@
           "fixtures"
         ],
         "summary": "Events",
-        "description": "The match’s incidents in chronological order, oldest first: goals, cards, substitutions, period markers and added-time announcements.\n\n**Note:** Returns an empty array if the fixture has no events (yet). For an injuryTime incident, addedMinute holds the number of added minutes announced. minute is null whenever the clock is not running — before kick-off, at half-time, for bench events and during a shoot-out — and on a goal the source logs without a time (all bandy goals, some floorball goals and a basketball game’s first baskets, listed since 2026-11-23). Shoot-out kicks are listed last, in the order taken: shootoutSequence numbers them 1…N across both sides, and shootoutRound gives the kick’s position (1st, 2nd, …) within the taker’s side. A period row with live false marks the end of a period, and its period is the one just completed. Since 2026-12-02 the period currently in progress has a row too: the source’s own marker, last in the list with live true, carrying the source’s label for it (“2nd quarter”), the minute at which that period is due to end and the running score; once the period is over, the ended row takes its place at the same minute. Set sports get no such live row. In set sports a period row’s homeScore / awayScore are the sets won up to that point. period is filled on every incident. A manager booked on the bench is named in `manager`, with the minute of play in `benchMinute` (since 2026-11-26). All fields appear on every incident, set to null where irrelevant to the type, and type and detail are closed enums. Football goals carry buildUp, the chain of actions that led to the goal — shots (saved, missed, off the woodwork, penalties saved or missed), passes, crosses, free kicks, tackles, interceptions and clearances — each step with its side, player and minute, start and end pitch positions, assist, body part and expected goals, and the goal itself as the last step; buildUp is [] on all other incidents and when the source provides none. In ice hockey a penalty (type suspension) carries reason, the infraction in words, plus infraction, a stable camelCase key for it (tripping, crossChecking, …), severity (minor, major, …), the length in durationSeconds, drawnBy, and servedBy, naming whoever sat in the box in place of the offender (typically when a goalie is penalised). An NHL goal also has seasonGoals, the scorer’s season total counting this goal, and seasonAssists, the season total of every assisting player in the same order as assists. Cricket ball-by-ball and the point-level rows of set sports are not part of this list. Refreshed every few seconds during a live match.\n\n**Plans:** Every plan, Free included.",
+        "description": "The match’s incidents in chronological order, oldest first: goals, cards, substitutions, period markers and added-time announcements.\n\n**Note:** Returns an empty array if the fixture has no events (yet). For an injuryTime incident, addedMinute holds the number of added minutes announced. minute is null whenever the clock is not running — before kick-off, at half-time, for bench events and during a shoot-out — and on a goal the source logs without a time (all bandy goals, some floorball goals and a basketball game’s first baskets, listed since 2026-11-23). Shoot-out kicks are listed last, in the order taken: shootoutSequence numbers them 1…N across both sides, and shootoutRound gives the kick’s position (1st, 2nd, …) within the taker’s side. A period row with live false marks the end of a period, and its period is the one just completed. Since 2026-12-02 the period currently in progress has a row too: the source’s own marker, last in the list with live true, carrying the source’s label for it (“2nd quarter”), the minute at which that period is due to end and the running score; once the period is over, the ended row takes its place at the same minute. Set sports get no such live row. In set sports a period row’s homeScore / awayScore are the sets won up to that point. period is filled on every incident. A manager booked on the bench is named in `manager`, with the minute of play in `benchMinute` (since 2026-11-26). Since 2026-12-09 every incident has a key, the same opaque value the WebSocket events frames use, which survives a correction of its minute, player or detail (events of fixtures stored before then keep an older key until they are read again). All fields appear on every incident, set to null where irrelevant to the type, and type and detail are closed enums. Football goals carry buildUp, the chain of actions that led to the goal — shots (saved, missed, off the woodwork, penalties saved or missed), passes, crosses, free kicks, tackles, interceptions and clearances — each step with its side, player and minute, start and end pitch positions, assist, body part and expected goals, and the goal itself as the last step; buildUp is [] on all other incidents and when the source provides none. In ice hockey a penalty (type suspension) carries reason, the infraction in words, plus infraction, a stable camelCase key for it (tripping, crossChecking, …), severity (minor, major, …), the length in durationSeconds, drawnBy, and servedBy, naming whoever sat in the box in place of the offender (typically when a goalie is penalised). An NHL goal also has seasonGoals, the scorer’s season total counting this goal, and seasonAssists, the season total of every assisting player in the same order as assists. Cricket ball-by-ball and the point-level rows of set sports are not part of this list. Refreshed every few seconds during a live match.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -5192,7 +5192,7 @@
           "fixtures"
         ],
         "summary": "Fixture standings",
-        "description": "The standings table that this fixture is played under. It comes from the competition the fixture is actually played in, as the source lists it on the match page (since 2026-12-05; an NBA Cup group game belongs to the regular season, so it gets the conference tables), and from the league season where that competition has no table. Within it we look first for the group carrying the same name as the fixture’s group or stage, which is how group phases and esports stages work, next for a group that contains both teams (a conference), and finally fall back to the season’s default table. Rows are identical to those of /v2/leagues/{id}/standings.\n\n**Note:** meta.matchedBy tells you which rule picked the table: only (the season has just one table), stage, teams, team or primary. meta.group carries the chosen table’s name and meta.groupCount the number of tables in the season; meta also echoes fixture, league and season. A fixture with no league season holding a table gets 404 no_data. /v2/leagues/{id}/standings is unchanged and still returns the default table. Positions follow the source’s ranks, ties included, as on the league table. Available since 2026-12-01.\n\n**Plans:** Every plan, Free included.",
+        "description": "The standings table that this fixture is played under. It comes from the competition the fixture is actually played in, as the source lists it on the match page (since 2026-12-05; an NBA Cup group game belongs to the regular season, so it gets the conference tables), and from the league season where that competition has no table. Within it we look first for the group carrying the same name as the fixture’s group or stage, which is how group phases and esports stages work, next for a group that contains both teams (a conference), and finally fall back to the season’s default table. Rows are identical to those of /v2/leagues/{id}/standings.\n\n**Note:** meta.matchedBy tells you which rule picked the table: only (the competition the fixture belongs to has just one table: the season’s single table, or the one group its match page shows), stage, teams, team or primary. meta.group carries the chosen table’s name and meta.groupCount the number of tables in the season (a World Championship group game reports 4 although its match page shows only its own group; since 2026-12-07); meta also echoes fixture, league and season. A fixture with no league season holding a table gets 404 no_data. /v2/leagues/{id}/standings is unchanged and still returns the default table. Positions follow the source’s ranks, ties included, as on the league table. Available since 2026-12-01.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -9489,7 +9489,7 @@
           "teams"
         ],
         "summary": "Team",
-        "description": "Returns a team’s profile — sport, country, venue, colours, logo, gender, whether it is a club or a national team, kind (team / individual / pair), manager, founding date (foundedOn, present for roughly half of all teams) and, where the source records them, the spans of years the team was active (activePeriods). Individual competitors that the source profiles (tennis, MMA) also get person: nickname, date of birth, height, weight, reach and weight class, with tennis adding birthplace, residence, handedness (right / left / ambidextrous), turnedPro (a year) and prize money for the current season and the whole career (Money). MMA and boxing fighters additionally carry record: their career win-draw-loss tally plus their latest fights and how each one was decided.\n\n**Plans:** Every plan, Free included.",
+        "description": "Returns a team’s profile — sport, country, venue, colours, logo, gender, whether it is a club or a national team, kind (team / individual / pair), manager, founding date (foundedOn, present for roughly half of all teams) and, where the source records them, the spans of years the team was active (activePeriods). Individual competitors that the source profiles (tennis, MMA) also get person: nickname, date of birth, height, weight, reach and weight class, with tennis adding birthplace, residence, handedness (right / left / ambidextrous), turnedPro (a year) and prize money for the current season and the whole career (Money). MMA and boxing fighters additionally carry record: their career win-draw-loss tally plus their latest fights and how each one was decided.\n\n**Note:** Since 2026-12-09 the profile includes relatedTeams, the team's lineage as the source records it: each entry is a team reference that opens with this same endpoint. A Formula 1 constructor lists its predecessors (Red Bull Racing: Jaguar, Stewart); most teams give [].\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -32399,7 +32399,7 @@
           "search"
         ],
         "summary": "Search",
-        "description": "A single search over teams (individual competitors included), players, managers, referees, leagues, fixtures, racing series and races; each hit’s type names the endpoint family its id is valid for — /v2/teams, /v2/players, /v2/managers, /v2/referees, /v2/leagues, /v2/fixtures, /v2/series and /v2/races. Venues have a search of their own: pass type=venue for ids that work with /v2/venues/{id}. So do football player agencies: type=agency (since 2026-11-23) returns ids for /v2/agencies/{id}. Player hits include the player’s current team; fixture hits include the teams, league, start time and status; venue hits include city, country and capacity.\n\n**Note:** This API models every competitor as a team, so tennis players and other individual-sport athletes are returned with type team. type is a closed set — manager, referee, series and race were added on 2026-10-24, fixture and venue on 2026-11-04 — so ignore any value your client does not recognise. Three fields depend on the type and are null for all others: venue (a Venue), team (the player’s current team, as a TeamRef) and fixture ({ home, away, league, startTime, status }, with status as the coarse StatusType — the score and the rest come from /v2/fixtures/{id}). Venue hit ids work with /v2/venues/{id} and match the id in Fixture.venue and TeamDetail.venue. Since 2026-11-04 team hits include gender (male | female | mixed, matching TeamDetail), which lets you mark a women’s team without a call to /v2/teams/{id}; it is null for every other type. Venue hits come from a separate search at the source and are returned only with type=venue; the mixed list has none. The same goes for agency hits and type=agency. Passing type (since 2026-11-09) restricts the list to that type, returns 20 hits per page and reaches much further than the mixed list: ask for ?q=smith&type=player and pages go up to 50; hasNextPage stays true as long as a page is full. type=series is read from the mixed list, as the source has no search of its own for series. The mixed list pages as well since 2026-11-23, 20 hits a page with hasNextPage, and an empty page always says hasNextPage false. type=player also returns athletes of individual sports (Novak Djokovic, Max Verstappen) as hits of type team, whose ids belong to /v2/teams; type=team lists the teams first and then the individual competitors of the page, so a type=team page can hold more than 20 hits. Since 2026-11-23 hits also carry country (teams, players, managers, referees, agencies), national (teams), and position, positionCode and retired (players; deceased since 2026-11-24), and since 2026-11-24 a manager hit names his team. Managers and referees also get image, a photo on our CDN (since 2026-11-04; null if the source has none); series, races, fixtures and venues always have image null. Paging and league hits changed on 2026-11-25: hasNextPage is true whenever any list behind the page still has more, so a type=team page reports more when only individual competitors remain, and a type=series page reports none when no further series exist. League and series hits carry category, the country, region (International, for instance), tour or game they are filed under, and league hits fill country and gender. A side the source names as mixed (a badminton team event, say) has gender mixed.\n\n**Plans:** Every plan, Free included.",
+        "description": "A single search over teams (individual competitors included), players, managers, referees, leagues, fixtures, racing series and races; each hit’s type names the endpoint family its id is valid for — /v2/teams, /v2/players, /v2/managers, /v2/referees, /v2/leagues, /v2/fixtures, /v2/series and /v2/races. Venues have a search of their own: pass type=venue for ids that work with /v2/venues/{id}. So do football player agencies: type=agency (since 2026-11-23) returns ids for /v2/agencies/{id}. Player hits include the player’s current team; fixture hits include the teams, league, start time and status; venue hits include city, country and capacity.\n\n**Note:** This API models every competitor as a team, so tennis players and other individual-sport athletes are returned with type team. type is a closed set — manager, referee, series and race were added on 2026-10-24, fixture and venue on 2026-11-04 — so ignore any value your client does not recognise. Three fields depend on the type and are null for all others: venue (a Venue), team (the player’s current team, as a TeamRef) and fixture ({ home, away, league, startTime, status }, with status as the coarse StatusType — the score and the rest come from /v2/fixtures/{id}). Venue hit ids work with /v2/venues/{id} and match the id in Fixture.venue and TeamDetail.venue. Since 2026-11-04 team hits include gender (male | female | mixed, matching TeamDetail), which lets you mark a women’s team without a call to /v2/teams/{id}; it is null for every other type. Venue hits come from a separate search at the source and are returned only with type=venue; the mixed list has none. The same goes for agency hits and type=agency. Passing type (since 2026-11-09) restricts the list to that type, returns 20 hits per page and reaches much further than the mixed list: ask for ?q=smith&type=player and pages go up to 50; hasNextPage stays true as long as a page is full. type=series is read from the mixed list, as the source has no search of its own for series. The mixed list pages as well since 2026-11-23, 20 hits a page with hasNextPage, and an empty page always says hasNextPage false. type=player also returns athletes of individual sports (Novak Djokovic, Max Verstappen) as hits of type team, whose ids belong to /v2/teams; type=team lists the teams first and then the individual competitors of the page, so a type=team page can hold more than 20 hits. Since 2026-11-23 hits also carry country (teams, players, managers, referees, agencies), national (teams), and position, positionCode and retired (players; deceased since 2026-11-24), and since 2026-11-24 a manager hit names his team. Managers and referees also get image, a photo on our CDN (since 2026-11-04; null if the source has none), and since 2026-12-09 an agency hit carries its logo there too; series, races, fixtures and venues always have image null. Paging and league hits changed on 2026-11-25: hasNextPage is true whenever any list behind the page still has more, so a type=team page reports more when only individual competitors remain, and a type=series page reports none when no further series exist. League and series hits carry category, the country, region (International, for instance), tour or game they are filed under, and league hits fill country and gender. A side the source names as mixed (a badminton team event, say) has gender mixed.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -38196,6 +38196,13 @@
             },
             "description": "Spans of years in which the team competed, where the source records them (Formula 1 constructors, for example); [] for most teams. Available since 2026-11-21."
           },
+          "relatedTeams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamRef"
+            },
+            "description": "The team's lineage as the source records it: earlier or linked identities, each a team in its own right (`/v2/teams/{id}`). For a Formula 1 constructor these are its predecessors (Red Bull Racing: Jaguar, Stewart); `[]` for most teams. Available since 2026-12-09."
+          },
           "currentTeam": {
             "anyOf": [
               {
@@ -38230,6 +38237,7 @@
           "foundedOn",
           "motorsport",
           "activePeriods",
+          "relatedTeams",
           "currentTeam"
         ],
         "additionalProperties": false
@@ -40654,6 +40662,10 @@
         "type": "object",
         "description": "Something that happened during a match. As with all timeline lists, entries run oldest first (chronological order).",
         "properties": {
+          "key": {
+            "type": "string",
+            "description": "This event's identifier inside its fixture. Opaque: compare keys, never parse them. REST and the WebSocket events frames hand out the same value (`KeyedIncident.key`); if the source fixes the minute, the player or the detail, the key is unchanged and the frame reports an update, not a fresh event. Available since 2026-12-09; events of fixtures stored earlier keep an older key shape until they are read again."
+          },
           "type": {
             "$ref": "#/components/schemas/IncidentType",
             "description": "Category of the event."
@@ -41031,6 +41043,7 @@
           }
         },
         "required": [
+          "key",
           "type",
           "detail",
           "side",
@@ -41074,7 +41087,7 @@
         "properties": {
           "key": {
             "type": "string",
-            "description": "Identifier of the incident that stays stable within the fixture, built as `type:side:minute:addedMinute` (e.g. \"goal:home:34:0\", with \"-\" standing in for a null side or minute). Additional incidents in the same slot get `#2`, `#3`, … in list order. The player is not part of the key, so correcting the scorer or goal type keeps the key and counts as an update; correcting the minute produces a new key and removes the old one."
+            "description": "Opaque identifier of the incident within its fixture, identical to `incident.key`; never parse it. A corrected minute, player or detail keeps the key and lands in `changes.updated`; an event the source withdraws lands in `changes.removed`. Available since 2026-12-09 (before it was built from type, side and minute, so a corrected minute meant a new key)."
           },
           "incident": {
             "$ref": "#/components/schemas/Incident",
@@ -50714,7 +50727,7 @@
                 "type": "null"
               }
             ],
-            "description": "Number of laps spent in the lead."
+            "description": "Number of laps spent in the lead. Since 2026-12-07 laps led left blank by the source become 0 wherever the table carries that column; a table without the column keeps null."
           },
           "pitStops": {
             "anyOf": [
@@ -50831,7 +50844,7 @@
                 "type": "null"
               }
             ],
-            "description": "Championship points earned from this result."
+            "description": "Championship points earned from this result. Since 2026-12-07 an empty points cell reads 0 when the session scores points (an F1 driver outside the top ten); null appears only for sessions that score nothing."
           },
           "bonusPoints": {
             "anyOf": [
@@ -50842,7 +50855,7 @@
                 "type": "null"
               }
             ],
-            "description": "NASCAR: the part of `points` that came from stages and bonuses, as the source lists it; null in other series. Available since 2026-11-19."
+            "description": "NASCAR: the part of `points` that came from stages and bonuses, as the source lists it (since 2026-12-07 0 for an empty cell in a table that carries the column); null in other series. Available since 2026-11-19."
           },
           "tyreStints": {
             "type": "array",
@@ -53060,6 +53073,18 @@
             ],
             "description": "Slug for use in URLs."
           },
+          "image": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The agency's logo, hosted on our CDN. Null when it has none or the file is not uploaded yet. Available since 2026-12-09."
+          },
           "country": {
             "anyOf": [
               {
@@ -53404,6 +53429,7 @@
           "id",
           "name",
           "slug",
+          "image",
           "country",
           "website",
           "email",
@@ -59303,7 +59329,7 @@
                 "type": "null"
               }
             ],
-            "description": "Championship points earned in this race; null if none."
+            "description": "Championship points earned in this race. Since 2026-12-07 a competitor with an empty cell reads 0 if the race scores points; null if it scores none."
           },
           "gapMs": {
             "anyOf": [
@@ -63288,7 +63314,7 @@
           "notstarted": "Has not begun yet: still scheduled, or its start has been delayed.",
           "inprogress": "Under way, breaks included (for example half-time, or a fight waiting for its decision).",
           "interrupted": "Halted partway through (weather, crowd, …); play is expected to restart.",
-          "willcontinue": "A match spread over several days, currently between days (for cricket Tests, the end of day N).",
+          "willcontinue": "On hold until a later day: a multi-day match between days (for cricket Tests, the end of day N), or, since 2026-12-07, a match in any sport that the source says will continue later. Left out of the live lists.",
           "postponed": "Rescheduled for a later date; the fixture id stays the same.",
           "canceled": "The match is not going to be played (canceled, abandoned or removed).",
           "finished": "Completed and has a result."
@@ -63319,7 +63345,7 @@
           "awaitingResult": "Play has ended but the result has not been announced yet (for example a combat-sports judges’ decision).",
           "interrupted": "Halted unexpectedly; play should restart.",
           "suspended": "Halted by the organiser and possibly resumed on another day.",
-          "willcontinue": "A match lasting several days, currently paused between days.",
+          "willcontinue": "Waiting for a later day: between days of a long match, or whenever the source announces a resumption.",
           "postponed": "Rescheduled for a later date.",
           "canceled": "Called off before the start, or removed.",
           "abandoned": "Began but was stopped for good without a result.",
