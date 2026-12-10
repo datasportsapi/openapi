@@ -3,7 +3,7 @@
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "info": {
     "title": "DataSportsAPI",
-    "version": "2026-12-09",
+    "version": "2026-12-10",
     "summary": "Real-time sports data over REST for 25 sports — scores, schedules, lineups, match statistics, tables, and team, player and league profiles.",
     "description": "One consistent data model for 25 sports: fixtures and live scores, lineups and statistics, standings, plus teams, players and leagues, delivered in real time over REST, WebSocket and webhooks, with an MCP server your AI assistant connects to.\n\nSuccessful responses use a `{ data, meta? }` envelope; failures return `{ error: { code, message } }` under a matching HTTP status. All ids are DataSportsAPI ids. Each component schema documents its fields, units and enum values, as does the data model (https://datasportsapi.com/markdown/reference.md). The WebSocket stream, webhooks and widgets are documented at https://datasportsapi.com/docs/.\n\nAvailability: live. Free is a 3-day trial with 500 requests a day and no card. When it ends, your keys pause until you choose a paid plan; from then on they run again, with nothing to change in your code. Paused keys answer 402 free_trial_ended.",
     "contact": {
@@ -484,7 +484,7 @@
           "livescores"
         ],
         "summary": "Live scores",
-        "description": "Returns every live fixture across all sports, or one sport’s in-play board when ?sport= is set; each match reflects the live index, so its state is identical to the unfiltered call and to the WebSocket. Stale entries — no change for 45 min, and a start further back than a match in that sport can run — are dropped both here and on the WebSocket. Add ?finished=N (since 2026-11-25) to also get the matches that ended in the last N minutes.\n\n**Note:** With finished=N (1–30), fixtures that ended within that many minutes (finished, canceled or abandoned) follow the live ones, most recent first, carrying their final status and score; meta then repeats finished and adds finishedCount. Leave it out and the list is the same as before. A fixture drops off the live list as soon as it ends, so when you poll this endpoint every few minutes, pass a finished value no shorter than your polling interval and no final result slips past.\n\n**Plans:** Every plan, Free included.",
+        "description": "Returns every live fixture across all sports (a match interrupted by rain, weather or the crowd stays listed until it resumes or ends), or one sport’s in-play board when ?sport= is set; each match reflects the live index, so its state is identical to the unfiltered call and to the WebSocket. Stale entries — no change for 45 min, and a start further back than a match in that sport can run — are dropped both here and on the WebSocket. Add ?finished=N (since 2026-11-25) to also get the matches that ended in the last N minutes.\n\n**Note:** With finished=N (1–30), fixtures that ended within that many minutes (finished, canceled or abandoned) follow the live ones, most recent first, carrying their final status and score; meta then repeats finished and adds finishedCount. Leave it out and the list is the same as before. A fixture drops off the live list as soon as it ends, so when you poll this endpoint every few minutes, pass a finished value no shorter than your polling interval and no final result slips past.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -1077,7 +1077,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "only when sport is the sole filter: page index 0–99 (defaults to 0), each page covering 10 leagues. Page n holds what the cursor walk reaches after n steps: the same leagues, with leagues that have no fixture that day skipped, so a deep page takes as long to build as walking there. Numbered paging ends at page 99, that is 1,000 leagues, fewer than a busy football day holds; cursor has neither limit and gets to the last league of any day",
+            "description": "only when sport is the sole filter: page index 0–99 (defaults to 0), each page covering 10 leagues. Page n holds what the cursor walk reaches after n steps: the same leagues, with leagues that have no fixture that day skipped, so a deep page takes as long to build as walking there. Numbered paging ends at page 99, that is 1,000 leagues, fewer than a busy football day holds; cursor has neither limit and gets to the last league of any day, and reading a whole day by cursor makes each step read only its own page",
             "schema": {
               "type": "integer",
               "minimum": 0,
@@ -1132,7 +1132,7 @@
                     },
                     "meta": {
                       "type": "object",
-                      "description": "date, page, count, hasNextPage; the league filter adds league (and sport when passed), with page fixed at 0 and hasNextPage false; the category filter adds category (and sport when passed), single page; the country filter adds sport, country, categoryIds (the categories that were queried), complete; sport on its own, or no filter at all, adds sport (null for every sport), leagueCount (the leagues this page’s fixtures belong to), nextCursor (pass it as cursor for the following page; null once there is none) and complete (false if some league lists were temporarily unavailable — try again shortly); tz adds tz, utcFrom and utcTo",
+                      "description": "date, page, count, hasNextPage; the league filter adds league (and sport when passed), with page fixed at 0 and hasNextPage false; the category filter adds category (and sport when passed), single page; the country filter adds sport, country, categoryIds (the categories that were queried), complete; sport on its own, or no filter at all, adds sport (null for every sport), leagueCount (the leagues this page’s fixtures belong to), nextCursor (pass it as cursor for the following page; null once there is none) and complete (false if some league lists were temporarily unavailable — try again shortly); tz adds tz, utcFrom and utcTo. The response header X-Data-Stale: 1 appears when a league list came from its stored copy because refreshing it ran past the request's time budget (nothing is left out and the next read gets the fresh copy)",
                       "properties": {
                         "date": {
                           "type": "string"
@@ -1574,7 +1574,7 @@
           "fixtures"
         ],
         "summary": "Fixtures in brief",
-        "description": "The days of /v2/fixtures in short form: one FixtureSummary row per fixture with its id, sport, league, both sides, start time, state and score. It takes the same parameters and pages the same way, by page or by cursor, the day of every sport included, but a page covers 50 leagues instead of 10: a few hundred rows, about 1,500 at most. Available since 2026-11-24.\n\n**Note:** Built for schedules and day overviews, where a full Fixture per row would be wasted. For every sport on a date, make the first call with no cursor, then keep sending meta.nextCursor back until it comes back null; a crowded day needs a few dozen calls. For a fixture’s full detail, call /v2/fixtures/{id}.\n\n**Plans:** Every plan, Free included.",
+        "description": "The days of /v2/fixtures in short form: one FixtureSummary row per fixture with its id, sport, league, both sides, start time, state and score. It takes the same parameters and pages the same way, by page or by cursor, the day of every sport included, but a page covers 50 leagues instead of 10: a few hundred rows, about 1,500 at most. Available since 2026-11-24.\n\n**Note:** Built for schedules and day overviews, where a full Fixture per row would be wasted. For every sport on a date, make the first call with no cursor, then keep sending meta.nextCursor back until it comes back null; a crowded day needs a few dozen calls. The X-Data-Stale: 1 header of /v2/fixtures applies here too. For a fixture’s full detail, call /v2/fixtures/{id}.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -2158,6 +2158,288 @@
         ]
       }
     },
+    "/v2/fixtures/changed": {
+      "get": {
+        "operationId": "fixtures.changed",
+        "tags": [
+          "fixtures"
+        ],
+        "summary": "Changed fixtures",
+        "description": "Lists the matches whose result moved after a moment you give: a new score, a status change (type or code), a different winner or result note. That covers goals, fresh periods, finals, postponements and any correction made after the final, however late. The oldest change comes first and every fixture carries its `updatedAt`. Available since 2026-12-10.\n\n**Note:** Built for clients that keep results in their own store without a socket: poll with the newest `updatedAt` you hold as `since`. A re-read that touches none of the result fields adds nothing to the list. The last 2 seconds are held back until the next poll, so polling from your newest `updatedAt` cannot miss a change. Keep following `meta.nextCursor` until `hasNextPage` is false.\n\n**Plans:** Every plan, Free included.",
+        "x-plans": [
+          "free",
+          "starter",
+          "pro",
+          "business",
+          "enterprise"
+        ],
+        "externalDocs": {
+          "description": "Docs page",
+          "url": "https://datasportsapi.com/docs/fixtures/changed/"
+        },
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": true,
+            "description": "ISO 8601 instant, exclusive: only fixtures changed after it; at most 7 days back",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "sport",
+            "in": "query",
+            "required": false,
+            "description": "sport slug: only that sport's fixtures",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "football",
+                "tennis",
+                "basketball",
+                "ice-hockey",
+                "esports",
+                "volleyball",
+                "handball",
+                "baseball",
+                "american-football",
+                "rugby",
+                "cricket",
+                "mma",
+                "table-tennis",
+                "darts",
+                "snooker",
+                "futsal",
+                "badminton",
+                "waterpolo",
+                "cycling",
+                "motorsport",
+                "minifootball",
+                "floorball",
+                "bandy",
+                "padel",
+                "aussie-rules"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "the previous page's meta.nextCursor, sent with the same since and sport",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "fixtures per page, 1–100 (default 50)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Fixture"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "since, sport, limit, count, hasNextPage, nextCursor; historyFrom when fixtures before the plan's history were left out",
+                      "properties": {
+                        "since": {
+                          "type": "string"
+                        },
+                        "sport": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "limit": {
+                          "type": "integer"
+                        },
+                        "count": {
+                          "type": "integer"
+                        },
+                        "hasNextPage": {
+                          "type": "boolean"
+                        },
+                        "nextCursor": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "historyFrom": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "- bad_request — since is missing, is not an ISO instant or lies more than 7 days back; the sport is unknown; limit or cursor is invalid\n\nBad request (`bad_request`): the message lists the values the parameter accepts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown or revoked API key (`unauthorized`). Not counted against the quota.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account's free trial is over (`free_trial_ended`; `error.upgradeUrl` is the pricing page). Free gives each new account 3 days from sign-up with 500 requests per UTC day; after them, all of the account's keys are refused on every route until a paid plan begins, and the key it already has is accepted again from then on.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused, and not counted against the quota: your plan does not include this endpoint (`endpoint_not_in_plan`), the requested data lies before your plan's history window (`history_not_in_plan`; see `error.historyFrom`), or the caller's address is not the one on the account's IP allowlist (`ip_not_allowed`; the allowlist is part of every plan and holds one address or CIDR range). Keys of a person's extra accounts are refused with `account_suspended_multi_account`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`not_found`), valid ids with no source data behind them (`no_data`, e.g. tracking of a fixture the source does not follow), or the player-statistics explorer asked for a league that is not football (`not_supported`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-minute rate exceeded (`rate_limited`, not counted against the quota) or the period's quota spent (`quota_exceeded`); wait the `Retry-After` seconds. `error.upgradeUrl` is the pricing page.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Our fault (`internal_error`); not counted against the quota. Your code may repeat the call with backoff; the SDKs leave a 500 to you and do not retry it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Upstream data temporarily unavailable (`upstream_unavailable`); try again once the `Retry-After` seconds have passed. Not counted against the quota.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "cURL",
+            "source": "curl -H \"Authorization: Bearer sk_live_…\" \\\n    \"https://api.datasportsapi.com/v2/fixtures/changed?since=…\""
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript",
+            "source": "const { data, meta } = await client.fixtures.changed({ since });"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "res = client.fixtures.changed(since=since)"
+          },
+          {
+            "lang": "Go",
+            "label": "Go",
+            "source": "res, err := client.Fixtures.Changed(ctx, &datasportsapi.FixturesChangedParams{Since: since})"
+          },
+          {
+            "lang": "Shell",
+            "label": "CLI",
+            "source": "$ dsa fixtures changed <since>"
+          }
+        ]
+      }
+    },
     "/v2/fixtures/main-events": {
       "get": {
         "operationId": "fixtures.mainEvents",
@@ -2396,7 +2678,7 @@
           "fixtures"
         ],
         "summary": "Fixture",
-        "description": "One fixture in full: both teams, score, status, match clock, winner, league, season, round, venue, the referee (career cards per game), each team’s current manager (homeManager / awayManager — the managers who took charge of this match are on /v2/fixtures/{id}/managers) and previousLegFixtureId. That field holds our id for the first leg or the previous game in a series, and on a completed second leg aggregateWinner names the side that went through, while matchesInTie gives how many matches a knockout tie or playoff series spans (1 for a single match, 2 for two legs, 7 for best of seven). Some sports add more: seeds (homeSeed / awaySeed); in tennis, surface (hard / clay / grass / carpet, indoor), discipline (singles or doubles) and serving (who is serving at the moment); in darts, servedFirst (the side that threw the opening dart of the match); in cricket, battingSide, note, toss (winner, bat / bowl), tvUmpire and umpires; in MMA and boxing, fightResult (method, round and, for a stoppage, the time), fightCard (main card / prelims, order, weight class) and fightDiscipline (boxing, kickboxing, muayThai, …, if the source tags one); attendance (spectators, when reported); matchFormat (best of sets / legs in darts, best of games in esports); in baseball, inningState (inning, top / bottom, outs, count, runners); in basketball and (since 2026-11-23) American football, timeouts (left per side) and bonus (which sides are in the bonus); in American football, downAndDistance (down, yards to go, field position, possession, play type); in football, varCheck (a VAR review in progress and the side it concerns); finalResultOnly (true when the source has nothing beyond the result); awarded (true for a result settled off the field, by forfeit or by a ruling, rather than played out); unofficial (true when volunteer editors at the source type the score in by hand instead of an official data feed supplying it); in the UFC, homeRanking / awayRanking (the fighter’s place in the division ranking, 0 for the champion); and, in set or round sports, durations (seconds per completed set or round, plus the total).\n\n**Note:** In American football the numbers can be fresher than the source's event: when its play-by-play has moved on, `current`, the quarter's score, the quarter and the clock come from the plays (clock frozen at the last play) until the event has caught up, and they are never lower than the event's own score. All score components live under periods: extra time in football and futsal is periods.extra1 / extra2, overtime in any other sport is periods.overtime, and extra innings in baseball are period10, period11, and so on. A shoot-out is never part of current — it goes in penalties — except that in ice hockey and (since 2026-11-23) floorball current includes the single goal awarded for winning a shoot-out. status.description is our own label, e.g. “Game 1”, “After overtime”, “After extra time” or “After penalties”. When the source drops coverage of a fixture, its status becomes canceled and both score sides are empty. For a match decided on penalties, winner is the shoot-out winner — second legs included, where the result on the night remains in normalTime; aggregateWinner names the side that progressed on aggregate (null if the source leaves a level aggregate unresolved). Lists and WebSocket snapshots may show aggregateWinner as null, so take it from this endpoint. Only this endpoint fills referee, homeManager / awayManager, previousLegFixtureId, toss, umpires, tvUmpire, fightCard and attendance; in fixture lists, on the live board and in WebSocket snapshots they are null (surface is filled here and on the live tennis board as well). inningState, timeouts, bonus, downAndDistance and varCheck exist only during play and are null at any other time. Every one of them except bonus is pushed in WebSocket deltas — inningState and varCheck as whole objects, timeouts and downAndDistance as partial updates (whole on first appearance, null once play stops). Because the source resends the baseball state roughly once a minute, the count may trail the action. durations — filled for tennis and the other set sports and for MMA rounds, null elsewhere — gains one period each time a set finishes, which is also delivered in WebSocket deltas (the completed period plus the updated totalSeconds; the set in progress began at clock.periodStartedAt). fightResult comes in a separate WebSocket delta, normally after the one that ends the fight, because the source publishes it only 20–60 s after the winner is known. In rugby, periods fill in live: period1 at half-time, then period2 = current − period1 through the second half; if we first fetch a fixture during the second half, both stay empty until the final whistle, and the half-time score can be taken from the period entry in /v2/fixtures/{id}/events. homeManager / awayManager reflect each club’s manager as the source lists them today: when a club has changed coach since a finished match, that match now shows the new one, and the coaches who actually led it are on /v2/fixtures/{id}/managers. Esports periods: CS records 1 for each map won and 0 otherwise; LoL records how many kills the side made in game N. serving replaces firstToServe, which carries the same value and is deprecated but still present for now. At first glance an awarded result is indistinguishable from a played one — a finished status, a winner and the awarded score, typically 3–0 — so look at awarded before treating it as played. Lists and WebSocket snapshots carry the flag as well; a fixture stored before 2026-11-18 and not fetched again since shows null. Only this endpoint reliably fills homeRanking / awayRanking (UFC fighters’ division places and, since 2026-11-23, tennis players’ ATP / WTA singles rankings); lists rarely carry them. A doubles fixture (tennis, padel, badminton, table tennis) names the two players of each pair in homeMembers / awayMembers since 2026-11-23, each with their own team id. An unofficial fixture (since 2026-12-03) is kept by hand by the source’s community editors, which is how it covers amateur and regional leagues and some national leagues it gets no feed for; such a score may come in late, skip ahead or be put right later, and status, clock and events move only as the editors type. Regular coverage reads false; null means the source’s answer left the flag out (some lists, among them head-to-head and a team’s season) or the fixture was stored before that date and not read since. A match never changes flag while it runs, so WebSocket deltas leave it out, and the editors’ names are not part of the response.\n\n**Plans:** Every plan, Free included.",
+        "description": "One fixture in full: both teams, score, status, match clock, winner, league, season, round, venue, the referee (career cards per game), both managers (homeManager / awayManager, which repeat what /v2/fixtures/{id}/managers returns after that has been read and show each team's present manager before) and previousLegFixtureId. That field holds our id for the first leg or the previous game in a series, and on a completed second leg aggregateWinner names the side that went through, while matchesInTie gives how many matches a knockout tie or playoff series spans (1 for a single match, 2 for two legs, 7 for best of seven). Some sports add more: seeds (homeSeed / awaySeed); in tennis, surface (hard / clay / grass / carpet, indoor), discipline (singles or doubles) and serving (who is serving at the moment); in darts, servedFirst (the side that threw the opening dart of the match); in cricket, battingSide, note, toss (winner, bat / bowl), tvUmpire and umpires; in MMA and boxing, fightResult (method, round and, for a stoppage, the time), fightCard (main card / prelims, order, weight class) and fightDiscipline (boxing, kickboxing, muayThai, …, if the source tags one); attendance (spectators, when reported); matchFormat (best of sets / legs in darts, best of games in esports, plus periodScores for what an esports match's score periods hold); in baseball, inningState (inning, top / bottom, outs, count, runners); in basketball and (since 2026-11-23) American football, timeouts (left per side) and bonus (which sides are in the bonus); in American football, downAndDistance (down, yards to go, field position, possession, play type); in football, varCheck (a VAR review in progress and the side it concerns); finalResultOnly (true when the source has nothing beyond the result); updatedAt (the last moment the score, status, winner or result note moved, late corrections included); awarded (true for a result settled off the field, by forfeit or by a ruling, rather than played out); unofficial (true when volunteer editors at the source type the score in by hand instead of an official data feed supplying it); in the UFC, homeRanking / awayRanking (the fighter’s place in the division ranking, 0 for the champion); and, in set or round sports, durations (seconds per completed set or round, plus the total).\n\n**Note:** In American football the numbers can be fresher than the source's event: when its play-by-play has moved on, `current`, the quarter's score, the quarter and the clock come from the plays (clock frozen at the last play) until the event has caught up, and they are never lower than the event's own score. All score components live under periods: extra time in football and futsal is periods.extra1 / extra2, overtime in any other sport is periods.overtime, and extra innings in baseball are period10, period11, and so on. A shoot-out is never part of current — it goes in penalties — except that in ice hockey and (since 2026-11-23) floorball current includes the single goal awarded for winning a shoot-out. status.description is our own label, e.g. “Game 1”, “After overtime”, “After extra time” or “After penalties”. When the source drops coverage of a fixture, its status becomes canceled and both score sides are empty. For a match decided on penalties, winner is the shoot-out winner — second legs included, where the result on the night remains in normalTime; aggregateWinner names the side that progressed on aggregate (null if the source leaves a level aggregate unresolved). Lists and WebSocket snapshots may show aggregateWinner as null, so take it from this endpoint. Only this endpoint fills referee, homeManager / awayManager, previousLegFixtureId, toss, umpires, tvUmpire, fightCard and attendance; in fixture lists, on the live board and in WebSocket snapshots they are null (surface is filled here and on the live tennis board as well). inningState, timeouts, bonus, downAndDistance and varCheck exist only during play and are null at any other time. Every one of them except bonus is pushed in WebSocket deltas — inningState and varCheck as whole objects, timeouts and downAndDistance as partial updates (whole on first appearance, null once play stops). Because the source resends the baseball state roughly once a minute, the count may trail the action. durations — filled for tennis and the other set sports and for MMA rounds, null elsewhere — gains one period each time a set finishes, which is also delivered in WebSocket deltas (the completed period plus the updated totalSeconds; the set in progress began at clock.periodStartedAt). updatedAt shifts only when one of those result fields does; a re-read that changes none of them leaves it alone, and it is null for a match not yet started whose status never changed, and for a fixture untouched for 8 days (a finished one then shows its endTime). GET /v2/fixtures/changed lists fixtures by it. fightResult comes in a separate WebSocket delta, normally after the one that ends the fight, because the source publishes it only 20–60 s after the winner is known. In rugby, periods fill in live: period1 at half-time, then period2 = current − period1 through the second half; if we first fetch a fixture during the second half, both stay empty until the final whistle, and the half-time score can be taken from the period entry in /v2/fixtures/{id}/events. homeManager / awayManager repeat what /v2/fixtures/{id}/managers returns (the coaches who led this match) after that endpoint has been read; until then they show each club's manager as the source lists them today, so a finished match read after a coaching change can name the new one. Esports periods follow how closely the source covers the match, which matchFormat.periodScores states: gamesWon records 1 for each game won and 0 otherwise, inGame records the game's own score (rounds per Counter-Strike map, kills per Dota 2 or League of Legends game). serving replaces firstToServe, which carries the same value and is deprecated but still present for now. At first glance an awarded result is indistinguishable from a played one — a finished status, a winner and the awarded score, typically 3–0 — so look at awarded before treating it as played. Lists and WebSocket snapshots carry the flag as well; a fixture stored before 2026-11-18 and not fetched again since shows null. Only this endpoint reliably fills homeRanking / awayRanking (UFC fighters’ division places and, since 2026-11-23, tennis players’ ATP / WTA singles rankings); lists rarely carry them. A doubles fixture (tennis, padel, badminton, table tennis) names the two players of each pair in homeMembers / awayMembers since 2026-11-23, each with their own team id. An unofficial fixture (since 2026-12-03) is kept by hand by the source’s community editors, which is how it covers amateur and regional leagues and some national leagues it gets no feed for; such a score may come in late, skip ahead or be put right later, and status, clock and events move only as the editors type. Regular coverage reads false; null means the source’s answer left the flag out (some lists, among them head-to-head and a team’s season) or the fixture was stored before that date and not read since. A match never changes flag while it runs, so WebSocket deltas leave it out, and the editors’ names are not part of the response.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -3514,7 +3796,7 @@
           "fixtures"
         ],
         "summary": "Head to head",
-        "description": "The two teams’ head-to-head record, seen from this fixture’s home / away point of view, over their ten most recent finished meetings that produced a result, this fixture counted once it has finished. The figures are the source’s, unless they clash with the meetings the source lists; then they are counted from those meetings, so they match /v2/fixtures/{id}/h2h/fixtures. For the full list of meetings, call that endpoint.\n\n**Note:** If the teams have no recorded meeting, data is null rather than a 0/0/0 record. managerDuel holds only the counts of the two managers’ head-to-head as coaches, whichever clubs they were in charge of; it is null if they have never faced each other and in sports that have no managers. It does not say who the managers are — /v2/fixtures/{id}/managers does.\n\n**Plans:** Every plan, Free included.",
+        "description": "The two teams’ head-to-head record, seen from this fixture’s home / away point of view, over their ten most recent finished meetings that produced a result, this fixture counted once it has finished. The figures are the source’s, unless they clash with the meetings the source lists; then they are counted from those meetings, so they match /v2/fixtures/{id}/h2h/fixtures. For the full list of meetings, call that endpoint.\n\n**Note:** If the teams have never met but their managers have, the team counts are 0 and managerDuel holds the managers' record; data is null only when neither pair has a meeting. managerDuel holds only the counts of the two managers’ head-to-head as coaches, whichever clubs they were in charge of; it is null if they have never faced each other and in sports that have no managers. It does not say who the managers are — /v2/fixtures/{id}/managers does.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -3702,7 +3984,7 @@
           "fixtures"
         ],
         "summary": "Match managers",
-        "description": "The head coaches who were in charge of this particular match, still served long after it was played. The fixture’s own homeManager / awayManager show each club’s present manager instead.\n\n**Note:** Both sides are null when the source records no manager for the match, which is the case in most sports without managers; if only one side is named, the other is null.\n\n**Plans:** Every plan, Free included.",
+        "description": "The head coaches who were in charge of this particular match, still served long after it was played. The fixture's own homeManager / awayManager repeat this pair after it has been read.\n\n**Note:** Where the source holds no managers record for the match, the fixture's own pair stands in. Both sides are null when the source records no manager for the match, which is the case in most sports without managers; if only one side is named, the other is null.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -8099,7 +8381,7 @@
           "fixtures"
         ],
         "summary": "Esports games",
-        "description": "Esports only: the series game by game, each with our game id, status, map, start time, duration, winner, the starting side of the Counter-Strike home team, and each side’s score (for Counter-Strike, broken into halves and overtime). Players, bans, objectives and rounds each have an endpoint of their own, keyed by that game id: /v2/fixtures/{id}/games/{gameId}/lineups, /bans, /statistics and /rounds.\n\n**Note:** Any other sport returns 200 with an empty array. Single-map titles (League of Legends) have map set to null. id is the value the per-game endpoints expect; on a games list stored before 2026-11-19 it can be null until that list has been read again.\n\n**Plans:** Every plan, Free included.",
+        "description": "Esports only: the series game by game, each with our game id, status, map, start time, duration, winner, which side the home team began on (CT / T in Counter-Strike, Radiant / Dire in Dota 2), and each side’s score (for Counter-Strike, broken into halves and overtime). Players, bans, objectives and rounds each have an endpoint of their own, keyed by that game id: /v2/fixtures/{id}/games/{gameId}/lineups, /bans, /statistics and /rounds.\n\n**Note:** towers, inhibitors and barracks count the enemy structures a side destroyed, never its own losses (Dota 2: 11 towers or 6 barracks means all of the opponent's). Any other sport returns 200 with an empty array. Single-map titles (League of Legends) have map set to null. id is the value the per-game endpoints expect; on a games list stored before 2026-11-19 it can be null until that list has been read again.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -16769,7 +17051,7 @@
           "players"
         ],
         "summary": "Season rankings",
-        "description": "For every statistic, shows how the player compares with the rest of the league in one season: their value, their place (tied values share a place), how many players are tied there and how many are ranked in total. Available on Pro, Business and Enterprise plans.\n\n**Note:** statistic takes its keys from /v2/players/{id}/statistics. Returns an empty list when the source ranks nobody, as in minor leagues. Rugby players are ranked since 2026-11-25 on the statistics the source picks out for them, with perGameRank as well and playerCount and tiedCount null. Basketball rankings return data since 2026-11-25; before that they always came back empty.\n\n**Plans:** Requires Pro, Business or Enterprise; a Free or Starter key receives 403 endpoint_not_in_plan.",
+        "description": "For every statistic, shows how the player compares with the rest of the league in one season: their value, their place (tied values share a place), how many players are tied there and how many are ranked in total. Available on Pro, Business and Enterprise plans.\n\n**Note:** statistic takes its keys from /v2/players/{id}/statistics. Returns an empty list when the source ranks nobody, as in minor leagues. In football and baseball the source ranks every statistic and all are listed; in the other sports you get only the handful it highlights for the season, if there is one (basketball: points, assists …; rugby: points, tackles, carries …; volleyball: points, attack points, block points, aces), with perGameRank as well (volleyball: perSetRank too) and tiedCount null (playerCount only where the source counts the players).\n\n**Plans:** Requires Pro, Business or Enterprise; a Free or Starter key receives 403 endpoint_not_in_plan.",
         "x-plans": [
           "pro",
           "business",
@@ -20354,7 +20636,7 @@
           "leagues"
         ],
         "summary": "Standings",
-        "description": "League tables for a single season. With no extra parameters you get the one table marked primary for the season — the league table, or in a group stage the first group; meta.overall tells you whether it includes every team. Add group=all to get every table (conferences, divisions, groups), or type=home / type=away for a table built from home or away games alone.\n\n**Note:** A season may hold several tables, listed in our data source’s order — for example two conferences, four divisions and a league table in the NHL, two conferences and an overall table in MLS, and one table per group at a World Cup. Exactly one table is flagged primary and served by default — the league table if there is one, otherwise the first table in the source’s order, which is the table a visitor lands on at the source (the first group or conference; since 2026-12-07, before that the biggest table). overall is true solely for a table that contains every team in the season. position is the source’s own rank, so level teams share one and the next row skips ahead (1, 1, 3); only when a table’s ranks are unusable (missing, a gap, a repeat between teams that are not level) do we re-rank the rows ourselves (since 2026-12-05). A column that does not apply to a sport is null — the NBA ranks on winPercentage, so its points column is null; draws is null in any table where a draw is impossible (basketball, ice hockey, baseball, volleyball, …); overtimeLosses is filled in ice hockey, as are regulationWins / regulationLosses on tables that carry them (KHL, SHL, AHL and the NHL’s league table, whose conference and division tables show only the regulation losses), and shootoutWins / shootoutLosses where shoot-outs are tallied separately (the KHL and the NHL’s league table); since 2026-12-04 overtimeWins and overtimeLosses both take in every result after regulation, overtime and shoot-out alike, whatever the table, and subtracting the shoot-out columns (overtimeWins minus shootoutWins, overtimeLosses minus shootoutLosses) leaves the results of overtime proper; scoresFor / scoresAgainst are measured in scoreUnit (goals, points, runs, sets, …); streak (+3 means three straight wins, −2 two straight losses) appears where the source provides it (NBA, EuroLeague, Liga ACB, …). form, added on 2026-10-24, lists up to five of the team’s most recent results in this competition season, oldest first — only home or only away results in the home / away tables — and is null where the source has none. Football publishes split home / away tables, and so do a number of basketball, handball, volleyball and ice-hockey competitions — the KHL, the SuperLega, Liga ACB, the EuroLeague and the Handball-Bundesliga among them. The NBA and NHL publish none and the NFL stops updating its versions, so for those three sports (basketball, ice hockey, American football) we compute them ourselves (meta.source computed) from the finished regular-season fixtures: a home row counts only home games, an away row only away games. They carry only the columns that the same method, run over every game, reproduces exactly for the overall table (NBA: wins, losses, winPercentage, gamesBehind within each table, scores; NFL: wins, losses, draws, winPercentage, scores; NHL: wins, losses, overtimeLosses — defeats in overtime or a shoot-out — and points at 2 per win plus 1 per overtime loss, scores). In those sports a published home / away table that lacks games is swapped for the computed one. In winPercentage a tie is worth half a win. Rows are ordered by points or win share, with ties broken by wins and then score difference — head-to-head is never used. Updated once a day. losses always counts every defeat, so wins + draws + losses = played; for the NHL seasons 2013/14 to 2020/21, where the source counted regulation losses only, the overtime losses were added on 2026-11-23 and the regulation figure moved to regulationLosses. Leagues that settle relegation on an average over several seasons (the source's “Promedios” tables) get that table as one more group with group=all, never as the default: its rows rank by pointsPerGame and show the seasons behind it in pointsThisSeason, pointsPreviousSeason and pointsTwoSeasonsAgo (since 2026-11-27; null in every other table). Cricket tables give two figures since 2026-12-03: points stays exact, fractional bonus points of first-class cricket included (Sheffield Shield: 21.38), and displayPoints is the whole number the source’s table shows (21). displayPoints is null in other sports, whose points already match the printed table, and on rows stored before that date until the table is refreshed.\n\n**Plans:** Every plan, Free included.",
+        "description": "League tables for a single season. With no extra parameters you get the one table marked primary for the season — the league table, or in a group stage the first group; meta.overall tells you whether it includes every team. Add group=all to get every table (conferences, divisions, groups), or type=home / type=away for a table built from home or away games alone.\n\n**Note:** A season may hold several tables, listed in our data source’s order — for example two conferences, four divisions and a league table in the NHL, two conferences and an overall table in MLS, and one table per group at a World Cup. Exactly one table is flagged primary and served by default — the league table if there is one, otherwise the first table in the source’s order, which is the table a visitor lands on at the source (the first group or conference; since 2026-12-07, before that the biggest table). overall is true solely for a table that contains every team in the season. position is the source’s own rank, so level teams share one and the next row skips ahead (1, 1, 3); only when a table’s ranks are unusable (missing, a gap, a repeat between teams that are not level) do we re-rank the rows ourselves (since 2026-12-05). A column that does not apply to a sport is null — the NBA ranks on winPercentage, so its points column is null; draws is null in any table where a draw is impossible (basketball, ice hockey, baseball, volleyball, …); overtimeLosses is filled in ice hockey, as are regulationWins / regulationLosses on tables that carry them (KHL, SHL, AHL and the NHL’s league table, whose conference and division tables show only the regulation losses), and shootoutWins / shootoutLosses where shoot-outs are tallied separately (the KHL and the NHL’s league table); since 2026-12-04 overtimeWins and overtimeLosses both take in every result after regulation, overtime and shoot-out alike, whatever the table, and subtracting the shoot-out columns (overtimeWins minus shootoutWins, overtimeLosses minus shootoutLosses) leaves the results of overtime proper; scoresFor / scoresAgainst are measured in scoreUnit (goals, points, runs, sets, …); streak (+3 means three straight wins, −2 two straight losses) appears where the source provides it (NBA, EuroLeague, Liga ACB, …). form, added on 2026-10-24, lists up to five of the team’s most recent results in this competition season, oldest first — only home or only away results in the home / away tables — and is null where the source has none, or for a later stage that has not played its own first game yet. It never runs ahead of its row: a result the row's played and points do not count yet is left out until they do. expectedGoals / expectedGoalsAgainst (since 2026-12-10) carry the football table's xG and xGA where the source has them. Football publishes split home / away tables, and so do a number of basketball, handball, volleyball and ice-hockey competitions — the KHL, the SuperLega, Liga ACB, the EuroLeague and the Handball-Bundesliga among them. The NBA and NHL publish none and the NFL stops updating its versions, so for those three sports (basketball, ice hockey, American football) we compute them ourselves (meta.source computed) from the finished regular-season fixtures: a home row counts only home games, an away row only away games. They carry only the columns that the same method, run over every game, reproduces exactly for the overall table (NBA: wins, losses, winPercentage, gamesBehind within each table, scores; NFL: wins, losses, draws, winPercentage, scores; NHL: wins, losses, overtimeLosses — defeats in overtime or a shoot-out — and points at 2 per win plus 1 per overtime loss, scores). In those sports a published home / away table that lacks games is swapped for the computed one. In winPercentage a tie is worth half a win. Rows are ordered by points or win share, with ties broken by wins and then score difference — head-to-head is never used. Updated once a day. If refreshing the table ran past the request's time budget, a stored copy is served and the response carries the header X-Data-Stale: 1 (no row is left out; the next read gets the refreshed table). losses always counts every defeat, so wins + draws + losses = played; for the NHL seasons 2013/14 to 2020/21, where the source counted regulation losses only, the overtime losses were added on 2026-11-23 and the regulation figure moved to regulationLosses. Leagues that settle relegation on an average over several seasons (the source's “Promedios” tables) get that table as one more group with group=all, never as the default: its rows rank by pointsPerGame and show the seasons behind it in pointsThisSeason, pointsPreviousSeason and pointsTwoSeasonsAgo (since 2026-11-27; null in every other table). Cricket tables give two figures since 2026-12-03: points stays exact, fractional bonus points of first-class cricket included (Sheffield Shield: 21.38), and displayPoints is the whole number the source’s table shows (21). displayPoints is null in other sports, whose points already match the printed table, and on rows stored before that date until the table is refreshed.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -24854,7 +25136,7 @@
           "leagues"
         ],
         "summary": "Cup trees",
-        "description": "A season’s knockout brackets (the knockout phase of a cup in football and other sports, a playoff tree, a tennis draw), nested as rounds, then ties, then each tie’s two participants (team, seed, winner, score), then DataSportsAPI fixture ids.\n\n**Note:** score is the tie result as our data source reports it — aggregate goals across both legs in football, series wins in basketball and ice hockey, sets in tennis — and penalties holds shoot-out goals. fromBlock gives the order of the previous-round tie the participant advanced from. A null team marks a placeholder slot (“winner of QF 1”), and matchCount 0 marks a bye. Load the individual matches with /v2/fixtures/{id}. Seasons without a knockout phase return an empty array.\n\n**Plans:** Every plan, Free included.",
+        "description": "A season’s knockout brackets (the knockout phase of a cup in football and other sports, a playoff tree, a tennis draw), nested as rounds, then ties, then each tie’s two participants (team, seed, winner, score), then DataSportsAPI fixture ids.\n\n**Note:** score is the tie result as our data source reports it — aggregate goals across both legs in football, series wins in basketball and ice hockey, sets in tennis — and penalties holds shoot-out goals. fromBlock gives the order of the previous-round tie the participant advanced from. A null team marks a placeholder slot (“winner of QF 1”), and matchCount 0 marks a bye. A tie that is not filled yet, such as a later round or the 3rd-place match, is kept as well, with home and away both null, so the bracket has its full shape. Load the individual matches with /v2/fixtures/{id}. Seasons without a knockout phase return an empty array.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -27467,7 +27749,7 @@
           "races"
         ],
         "summary": "Race calendar",
-        "description": "A whole month of a race sport in one call: each UTC day that has at least one session, with the ids of the races running that day. Built for month views in motorsport and cycling. Available since 2026-11-20.\n\n**Note:** Days without a session are left out, and meta.count is the number of days returned. A race weekend appears under every day on which one of its sessions starts. Duplicate race entries the source files under a second series that never runs are left out (since 2026-11-25). The ids resolve on /v2/races/{id}; for one day with the races themselves, use /v2/races?date=.\n\n**Plans:** Every plan, Free included.",
+        "description": "A whole month of a race sport in one call: all the races the source knows, placed on their days: a UTC day appears when it has a session, and (since 2026-12-10) a race that has no published sessions yet is placed on each day between its startDate and its endDate. Built for month views in motorsport and cycling. Available since 2026-11-20.\n\n**Note:** Days with neither a session nor a pending race are left out, and meta.count is the number of days returned. A race weekend appears under every day on which one of its sessions starts. Duplicate race entries the source files under a second series that never runs are left out (since 2026-11-25). The ids resolve on /v2/races/{id}; for one day with the races themselves, use /v2/races?date=.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -33389,7 +33671,7 @@
           "odds"
         ],
         "summary": "Odds by day",
-        "description": "Returns the headline market for every fixture of a sport that the bookmaker prices on a given day — the three-way result in sports with draws, otherwise the winner. A complete odds list in a single request. Available on Business and Enterprise plans.\n\n**Note:** The day follows the bookmaker’s own list, which may stretch a few hours before or after the UTC day; to place a fixture correctly, take its startTime from /v2/fixtures/{id} or from your own day listing. Updated every few minutes. For all markets on one fixture, call /v2/fixtures/{id}/odds.\n\n**Plans:** Requires Business or Enterprise; a Free, Starter or Pro key receives 403 endpoint_not_in_plan.",
+        "description": "Returns the headline market for every fixture of a sport that the bookmaker prices on a given day — the three-way result in sports with draws, otherwise the winner. A complete odds list in a single request. Available on Business and Enterprise plans.\n\n**Note:** Each fixture is placed by its startTime: the list holds those starting on the requested day (UTC, or your local day when tz is given). The bookmaker's own day lists spill a few hours over the edges, and since 2026-12-10 that spill is trimmed off, which matters if you counted on the wider list. A fixture in play shows the same market and prices as /v2/fixtures/{id}/odds. Updated every few minutes. For all markets on one fixture, call /v2/fixtures/{id}/odds.\n\n**Plans:** Requires Business or Enterprise; a Free, Starter or Pro key receives 403 endpoint_not_in_plan.",
         "x-plans": [
           "business",
           "enterprise"
@@ -35255,6 +35537,19 @@
             ],
             "description": "When a finished match ended. If we followed the match live, it is the finish as we recorded it; otherwise it is the source’s last change to the fixture, kept only when that falls within a believable length of match after the start (judged by how many periods the sport has and how long each lasts, or, for sports played in sets, by how long a match there normally takes). Cricket matches take the end as the source records it. Null for every fixture that is not finished, in every sport, and whenever the end cannot be pinned down with confidence. Before 2026-12-01 it could hold the source’s scheduled end, even ahead of the finish (a one-day international that was over early still read 16:00Z). A match spread over several days, such as a cricket Test, shows up in /v2/fixtures?date= for each day between startTime and endTime. Fixtures saved before 2026-11-26 read null until they are fetched again. Available since 2026-11-26."
           },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last moment the result moved. Counted: the score (`current` of homeScore / awayScore), the status (type or code), the winner and the result note, so goals, new periods, the final, a postponement and any later correction, however late. Re-reading a match without those fields changing leaves it alone. A fixture first seen already settled (finished, postponed, …) takes the time of the source copy we read. Null for a match that has not started and never changed status, or when the time is unknown; a finished match untouched for 8 days shows its endTime. GET /v2/fixtures/changed lists what moved since an instant. Since 2026-12-10."
+          },
           "league": {
             "anyOf": [
               {
@@ -35630,7 +35925,7 @@
                 "type": "null"
               }
             ],
-            "description": "Manager or head coach of the home side as named in the source’s fixture, which means whoever leads the team NOW. Up to and during the match that coincides with the person in charge of it; once a finished match is read after a change of manager, the successor appears instead. The managers of the match itself are on /v2/fixtures/{id}/managers. Present on /fixtures/{id}; null in lists."
+            "description": "Home side's manager / head coach: the pair GET /fixtures/{id}/managers returns (who was in charge for this match) once we have read it; until then, whoever the source's fixture names today, so a finished match read after a managerial change can show the new person. Filled on /fixtures/{id}; lists carry null."
           },
           "awayManager": {
             "anyOf": [
@@ -35641,7 +35936,7 @@
                 "type": "null"
               }
             ],
-            "description": "Current manager or head coach of the away side; behaves like homeManager."
+            "description": "Away side's manager / head coach, handled like homeManager."
           },
           "surface": {
             "anyOf": [
@@ -36008,6 +36303,7 @@
           "status",
           "startTime",
           "endTime",
+          "updatedAt",
           "league",
           "season",
           "round",
@@ -36348,7 +36644,7 @@
             "additionalProperties": {
               "type": "number"
             },
-            "description": "The score split by period and keyed by PeriodKey — goals per half, quarter or period; games per set in tennis; points per set in volleyball and table tennis; runs per inning in baseball. Extra periods are included too: football and futsal use `extra1` / `extra2`; American football, basketball, handball, ice hockey, water polo and others use `overtime`; baseball extra innings run from `period10` upwards (`overtime` only if the source reports extra-innings runs as one total). When the source’s breakdown is complete the values sum to `current`; it is occasionally incomplete (some baseball leagues omit innings, a few futsal matches lack a half), and ice hockey or floorball decided by a shoot-out is intentionally one goal short (see `current`). Rugby: the source provides the half scores only at full time; during play period1 is set at half-time (the score at that moment), and once the second half is under way period2 is current minus period1; if we first pick up a fixture after the break, both stay empty until the final whistle (the score at half-time remains readable on the period entry in /v2/fixtures/{id}/events). Esports uses one key per game (map), with a title-dependent meaning: Counter-Strike and Dota 2 usually store 1 for each map a side won and 0 for the rest (maps not played count as 0, through period5 in a best of 3), but on events the source follows round by round (best-of-one matches, and the PGL Major since 2026-11-25) the value is how many rounds the side took on that map (13 / 6; when a map runs into overtime the source’s number may fall below the real round count, e.g. 13 against 15 on a map /games gives as 13–16); in League of Legends it is the side’s kill count in game N, so the values do not sum to `current`, which counts games won. Each game’s winner and score are on /fixtures/{id}/games. Empty when the source gives no breakdown."
+            "description": "The score split by period and keyed by PeriodKey — goals per half, quarter or period; games per set in tennis; points per set in volleyball and table tennis; runs per inning in baseball. Extra periods are included too: football and futsal use `extra1` / `extra2`; American football, basketball, handball, ice hockey, water polo and others use `overtime`; baseball extra innings run from `period10` upwards (`overtime` only if the source reports extra-innings runs as one total). When the source’s breakdown is complete the values sum to `current`; it is occasionally incomplete (some baseball leagues omit innings, a few futsal matches lack a half), and ice hockey or floorball decided by a shoot-out is intentionally one goal short (see `current`). Rugby: the source provides the half scores only at full time; during play period1 is set at half-time (the score at that moment), and once the second half is under way period2 is current minus period1; if we first pick up a fixture after the break, both stay empty until the final whistle (the score at half-time remains readable on the period entry in /v2/fixtures/{id}/events). Esports uses one key per game (map). What a key holds depends on how closely the source covers the match, not on the title, and Fixture.matchFormat.periodScores tells which: gamesWon stores 1 for each game a side won and 0 for the rest (games not played count as 0, through period5 in a best of 3); inGame stores the game's own score — the rounds the side took on that Counter-Strike map (13 / 6; when a map runs into overtime the source’s number may fall below the real round count, e.g. 13 against 15 on a map /games gives as 13–16), or its kills in a Dota 2 or League of Legends game, so those do not sum to `current`, which counts games won. Each game’s winner and score are on /fixtures/{id}/games. Empty when the source gives no breakdown."
           },
           "tieBreaks": {
             "type": "object",
@@ -36545,7 +36841,7 @@
                 "type": "null"
               }
             ],
-            "description": "Only on a chasing innings: the run rate the target called for when the chase started (the target over the allotted overs, a figure the source fixes). It stays the same while the chase runs; the live figure is requiredRunRate. Null when the innings is not a chase."
+            "description": "Only on a chasing innings: the run rate the target calls for over the allotted overs (target ÷ overs allotted), as the source fixes it. Progress in the chase never moves it (requiredRunRate tracks that); only a rain / DLS revision does, when the source resets it to the revised target's rate. Null when the innings is not a chase."
           },
           "target": {
             "anyOf": [
@@ -36558,7 +36854,7 @@
                 "type": "null"
               }
             ],
-            "description": "Only on a chasing innings: the runs this side has to reach to win, worked out as the opponents’ runs minus this side’s earlier innings, plus one, ignoring super-over runs when the regulation chase is set. Each super over then has a target of its own: one run more than the opponents made in their matching super over (since 2026-12-02). We compute it from the scores because the source sends none, so a target the officials revise (rain, DLS) is not reflected. Null when the innings is not a chase. Available since 2026-12-01."
+            "description": "Only on a chasing innings: the ORIGINAL target: the runs this side has to reach to win, worked out as the opponents’ runs minus this side’s earlier innings, plus one, ignoring super-over runs when the regulation chase is set. Each super over then has a target of its own: one run more than the opponents made in their matching super over (since 2026-12-02). We compute it from the scores because the source sends none, so a rain / DLS revision never shows here: after a cut to 85 off 7 overs the field still reads 115. Look at `winner` for who won such a chase and at the text of `note` for the way (“… by 3 runs (DLS method)”). Null when the innings is not a chase. Available since 2026-12-01."
           },
           "requiredRunRate": {
             "anyOf": [
@@ -36570,7 +36866,7 @@
                 "type": "null"
               }
             ],
-            "description": "Only on a chasing innings of a limited-overs match: runs still needed per remaining over, derived from target, runs and the balls left (allotted overs = target ÷ targetRunRate). Null outside a chase, once the target is passed, once the balls run out, and whenever the allotted overs are unknown. Available since 2026-12-01."
+            "description": "Only on a chasing innings of a limited-overs match: runs still needed per remaining over, derived from target, runs and the balls left (overs allotted: the first side's, if it was not all out; otherwise target ÷ targetRunRate, which counts only when targetRunRate equals target ÷ those overs to 2 decimals). Null outside a chase, once the target is passed, once the balls run out and whenever the allotted overs are unknown. From 2026-12-10 it is also null once the match has ended and once the officials have revised the target (rain, DLS): targetRunRate then no longer reflects the original target, so the rate stays null to the end of that innings, a chase revised before its first ball included. A revision that leaves the rate unchanged cannot be detected. Available since 2026-12-01."
           },
           "superOver": {
             "type": "boolean",
@@ -41288,7 +41584,7 @@
       },
       "H2H": {
         "type": "object",
-        "description": "The record of the two teams against each other, counted over their ten most recent finished meetings that had a result (this fixture joins them once it is over); the endpoint answers null when there is none. The counts are the source’s own unless they disagree with the meetings /v2/fixtures/{id}/h2h/fixtures returns, in which case they are worked out from those meetings.",
+        "description": "The record of the two teams against each other, counted over their ten most recent finished meetings that had a result (this fixture joins them once it is over). With no meetings between the teams but some between their managers, the team counts are 0 and managerDuel holds the managers' record; the endpoint answers null only when neither pair has met. The counts are the source’s own unless they disagree with the meetings /v2/fixtures/{id}/h2h/fixtures returns, in which case they are worked out from those meetings.",
         "properties": {
           "homeWins": {
             "type": "integer",
@@ -44110,12 +44406,24 @@
               }
             ],
             "description": "Esports: how many games (maps) the series is played over (\"best of 3\")."
+          },
+          "periodScores": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EsportsPeriodScores"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Esports: the meaning of the ScoreSide.periods entries here: gamesWon (1 or 0 for each game) or inGame (Counter-Strike rounds per map; kills per game in Dota 2 and League of Legends). It follows the source's coverage of the match, so a Dota 2 group stage can be gamesWon while its playoffs are inGame. Null for darts, where the source is silent, and on fixtures saved before 2026-12-10 until their next refresh. Since 2026-12-10."
           }
         },
         "required": [
           "bestOfSets",
           "bestOfLegs",
-          "bestOfGames"
+          "bestOfGames",
+          "periodScores"
         ],
         "additionalProperties": false
       },
@@ -44439,13 +44747,13 @@
           "homeStartingSide": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/CsSide"
+                "$ref": "#/components/schemas/EsportsStartingSide"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Counter-Strike: which side the home team opened the map on. Every other title reads null, Dota 2 included: its side code at the source is never tied to Radiant or Dire, so we cannot map it. Available since 2026-11-04."
+            "description": "Side the home team opened the game on: ct / t in Counter-Strike (since 2026-11-04), radiant / dire in Dota 2 (since 2026-12-10). Null when the source is silent, and always in League of Legends: its blue / red side arrives coded but is unconfirmed on our side."
           }
         },
         "required": [
@@ -45717,7 +46025,7 @@
                 "type": "null"
               }
             ],
-            "description": "Opposing towers taken down (in Dota 2, the towers the opponent lost)."
+            "description": "Opposing towers this side brought down, not its own losses (in Dota 2, 11 is every tower the enemy has). The source's Dota 2 `towersDestroyed` is a side's own losses, so we serve the figure of the other side."
           },
           "inhibitors": {
             "anyOf": [
@@ -45730,7 +46038,7 @@
                 "type": "null"
               }
             ],
-            "description": "Number of inhibitors taken down."
+            "description": "League of Legends: opposing inhibitors this side took down (never ones it lost)."
           },
           "dragons": {
             "anyOf": [
@@ -45793,7 +46101,7 @@
                 "type": "null"
               }
             ],
-            "description": "Dota 2: opposing barracks taken down (those the opponent lost)."
+            "description": "Dota 2: opposing barracks this side brought down, not its own losses (6 is every barracks the enemy has). The source's `barracksDestroyed` is a side's own losses, so we serve the figure of the other side."
           },
           "dragonsByType": {
             "anyOf": [
@@ -46623,7 +46931,7 @@
                 "type": "null"
               }
             ],
-            "description": "Drawn games — filled in American football, cricket, football, futsal, handball, rugby, water polo and the other sports whose tables keep a draw column, and since 2026-11-23 in darts and snooker. Where a table has no such column (baseball, basketball, esports, ice hockey, volleyball, …) the value is null: the column does not exist, which is not the same as no draws yet. If the source sends no draw column we derive it: whatever is left of the games played after wins, losses, overtime results and shoot-out results are taken off (so 0 where a shoot-out decides every level game)."
+            "description": "Drawn games — filled in American football, cricket, football, futsal, handball, rugby, water polo and the other sports whose tables keep a draw column, and since 2026-11-23 in darts and snooker. Where a table has no such column (baseball, basketball, volleyball, most ice hockey and esports tables, …) the value is null: the column does not exist, which is not the same as no draws yet. In any sport whose season tables count draws the source's figure is served (for instance an esports group stage that scores a 1–1 series as a draw, or NCAA ice hockey ties). If the source sends no draw column we derive it: whatever is left of the games played after wins, losses, overtime results and shoot-out results are taken off (so 0 where a shoot-out decides every level game)."
           },
           "losses": {
             "anyOf": [
@@ -46701,7 +47009,7 @@
                 "type": "null"
               }
             ],
-            "description": "Ice hockey only: shoot-out wins, where the source’s table counts them separately (the KHL, the NHL’s league table). They are part of `overtimeWins` too, so subtract them from it to get the wins in overtime proper. Null elsewhere. Available since 2026-11-18."
+            "description": "Ice hockey only: shoot-out wins, where the source’s table counts them separately (the KHL, the NHL’s league table). In the NHL’s league table of 2013/14–2020/21 (since 2026-12-10) the table lists just the overtime-only and the overtime-plus-shoot-out results, so the shoot-out figure is derived by subtraction. They are part of `overtimeWins` too, so subtract them from it to get the wins in overtime proper. Null elsewhere. Available since 2026-11-18."
           },
           "shootoutLosses": {
             "anyOf": [
@@ -46714,7 +47022,7 @@
                 "type": "null"
               }
             ],
-            "description": "Ice hockey only: shoot-out losses, where the source’s table counts them separately (the KHL, the NHL’s league table). Because `overtimeLosses` includes shoot-out defeats, subtract shootoutLosses from overtimeLosses to get the defeats in overtime proper. Null elsewhere. Available since 2026-11-18."
+            "description": "Ice hockey only: shoot-out losses, where the source’s table counts them separately (the KHL, the NHL’s league table). In the NHL’s league table of 2013/14–2020/21 (since 2026-12-10) the table lists just the overtime-only and the overtime-plus-shoot-out results, so the shoot-out figure is derived by subtraction. Because `overtimeLosses` includes shoot-out defeats, subtract shootoutLosses from overtimeLosses to get the defeats in overtime proper. Null elsewhere. Available since 2026-11-18."
           },
           "scoresFor": {
             "anyOf": [
@@ -46873,6 +47181,30 @@
             ],
             "description": "Football only: the mean rating of the team’s players across the season, on the 0–10 scale; null in other sports. Available since 2026-11-20."
           },
+          "expectedGoals": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Football: the team's expected goals (xG) over the games behind this table, rounded to 2 decimals, for leagues where the source's table has the column. Other sports read null, as do rows saved before 2026-12-10 until they are refreshed. Since 2026-12-10."
+          },
+          "expectedGoalsAgainst": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Football: expected goals conceded (xGA) over the same matches; null whenever expectedGoals is. Since 2026-12-10."
+          },
           "noResults": {
             "anyOf": [
               {
@@ -46954,7 +47286,7 @@
                 "type": "null"
               }
             ],
-            "description": "Up to five of the team’s latest results in the part of the competition this table covers (its group or stage, since 2026-11-23; the whole season where no single part covers the table), ordered oldest first so the newest comes last; a home / away table shows only home / away results. Null when our data source gives no form for this table — computed tables, rows stored earlier, or a read that failed."
+            "description": "Up to five of the team’s latest results in the part of the competition this table covers (its group or stage, since 2026-11-23; the whole season where no single part covers the table), ordered oldest first so the newest comes last; a home / away table shows only home / away results. It always agrees with its row: a result the row's played and points do not include yet (the source updates a form at the final whistle and its table minutes later) is held back until they do, so the form can briefly be one result short. Null when our data source gives no form for this table — computed tables, rows stored earlier, or a read that failed."
           }
         },
         "required": [
@@ -46984,6 +47316,8 @@
           "zone",
           "notes",
           "averageRating",
+          "expectedGoals",
+          "expectedGoalsAgainst",
           "noResults",
           "netRunRate",
           "pointsPerGame",
@@ -47063,7 +47397,7 @@
             "items": {
               "$ref": "#/components/schemas/CupBlock"
             },
-            "description": "Ties in this round, listed from the top of the bracket down."
+            "description": "Ties in this round, listed from the top of the bracket down: all slots drawn at the source whether or not they are filled; the final round can hold the match for third place as its second tie."
           }
         },
         "required": [
@@ -47092,7 +47426,7 @@
                 "type": "null"
               }
             ],
-            "description": "The participant listed first (first-leg home side or higher seed); null if the slot is unfilled."
+            "description": "The participant listed first (first-leg home side or higher seed); null if the slot is unfilled. When away is null too, the slot is a place on the bracket that nobody has reached yet (a later round, the 3rd-place match)."
           },
           "away": {
             "anyOf": [
@@ -47103,7 +47437,7 @@
                 "type": "null"
               }
             ],
-            "description": "The participant listed second; null if the slot is unfilled (a bye)."
+            "description": "The participant listed second; null if the slot is unfilled (a bye, or, with home null too, a slot not filled yet)."
           },
           "finished": {
             "type": "boolean",
@@ -48415,6 +48749,19 @@
             ],
             "description": "Same as on Fixture: when a finished match ended, from our own live record of the finish, else from the source’s last change when that sits within a believable match length after the start (cricket: the source’s own record); null for any fixture not finished and whenever the end is uncertain (until 2026-12-01 it could be the scheduled end). A cricket Test or other multi-day match is in the date lists for each day from startTime to endTime. Available since 2026-11-26."
           },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last moment the result moved, under the same rules as on Fixture; null when unknown. Since 2026-12-10."
+          },
           "league": {
             "anyOf": [
               {
@@ -48790,7 +49137,7 @@
                 "type": "null"
               }
             ],
-            "description": "Manager or head coach of the home side as named in the source’s fixture, which means whoever leads the team NOW. Up to and during the match that coincides with the person in charge of it; once a finished match is read after a change of manager, the successor appears instead. The managers of the match itself are on /v2/fixtures/{id}/managers. Present on /fixtures/{id}; null in lists."
+            "description": "Home side's manager / head coach: the pair GET /fixtures/{id}/managers returns (who was in charge for this match) once we have read it; until then, whoever the source's fixture names today, so a finished match read after a managerial change can show the new person. Filled on /fixtures/{id}; lists carry null."
           },
           "awayManager": {
             "anyOf": [
@@ -48801,7 +49148,7 @@
                 "type": "null"
               }
             ],
-            "description": "Current manager or head coach of the away side; behaves like homeManager."
+            "description": "Away side's manager / head coach, handled like homeManager."
           },
           "surface": {
             "anyOf": [
@@ -49179,6 +49526,7 @@
           "status",
           "startTime",
           "endTime",
+          "updatedAt",
           "league",
           "season",
           "round",
@@ -49500,7 +49848,7 @@
                 "type": "null"
               }
             ],
-            "description": "MMA: the fighter’s most recent fight; null for other rankings. Available since 2026-11-20."
+            "description": "MMA: the fighter's latest fight, taken as the newest among the source's record, the league's recent finished fights and, if his last bout predates both, his own recent fights; null in other rankings. Available since 2026-11-20."
           },
           "pointsIfNextWin": {
             "anyOf": [
@@ -50564,6 +50912,17 @@
               }
             ],
             "description": "Which elimination stage of a knock-out session this part is, numbered by the source: 1, 2 and 3 for Q1–Q3 in Formula 1 qualifying and SQ1–SQ3 in sprint qualifying. Null for parts without a number, such as practice. Available since 2026-11-27."
+          },
+          "winner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TeamRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The part's winner, meaning the quickest driver or rider of that round, set once the part has ended (or, if the source gives parts no status, once its session has); null before that and where the source names nobody. Since 2026-12-10."
           }
         },
         "required": [
@@ -50571,7 +50930,8 @@
           "name",
           "status",
           "startTime",
-          "round"
+          "round",
+          "winner"
         ],
         "additionalProperties": false
       },
@@ -56277,6 +56637,17 @@
               }
             ],
             "description": "The family of table this ranking belongs to, in the source's word, as in RankingRow.rankingClass (\"team\", \"livetennis\", \"utr\", …); null when the source does not classify it. Available since 2026-11-27."
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The edition a row stands for, labelled as the source labels it: a table that is kept year by year has one row per edition, newest first within its type (UEFA club coefficients: \"2027\" is the 2026/27 season, then earlier ones); null when no edition is given, which is the case for most tables with a single current row. Since 2026-12-10."
           }
         },
         "required": [
@@ -56290,7 +56661,8 @@
           "tournamentsPlayed",
           "pointsIfNextWin",
           "maxPoints",
-          "rankingClass"
+          "rankingClass",
+          "year"
         ],
         "additionalProperties": false
       },
@@ -59089,7 +59461,7 @@
               "maximum": 9007199254740991,
               "exclusiveMinimum": 0
             },
-            "description": "Ids of the races holding a session on that day; each resolves on GET /v2/races/{id}."
+            "description": "Ids of the races on that day, each resolving on GET /v2/races/{id}: races with a session that day plus, from 2026-12-10, any race still without sessions, which is listed on every day from startDate through endDate."
           }
         },
         "required": [
@@ -59504,7 +59876,7 @@
       },
       "PlayerStatRanking": {
         "type": "object",
-        "description": "A player’s league-season rank for a single statistic.",
+        "description": "A player’s league-season rank for a single statistic: every ranked statistic where the source ranks them all (football, baseball); elsewhere only the few it highlights (basketball, rugby, volleyball, …), where it has any.",
         "properties": {
           "statistic": {
             "type": "string",
@@ -59531,7 +59903,20 @@
                 "type": "null"
               }
             ],
-            "description": "Rank by the per-game value, where the source keeps one (rugby); null elsewhere. Available since 2026-11-25."
+            "description": "Rank by the per-game value, where the source keeps one (the sports whose ranks are the highlighted few); null elsewhere. Available since 2026-11-25."
+          },
+          "perSetRank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Volleyball: rank by the per-set value, where the source keeps one; null elsewhere. Since 2026-12-10."
           },
           "tiedCount": {
             "anyOf": [
@@ -59565,6 +59950,7 @@
           "value",
           "rank",
           "perGameRank",
+          "perSetRank",
           "tiedCount",
           "playerCount"
         ],
@@ -60202,7 +60588,7 @@
           },
           "change": {
             "$ref": "#/components/schemas/OddsChange",
-            "description": "Direction of the price’s most recent movement."
+            "description": "Direction of the price's most recent movement (never its direction against the opening price)."
           },
           "winning": {
             "anyOf": [
@@ -61233,6 +61619,19 @@
             ],
             "description": "Name of the player involved (the scorer of a goal), with the first name first, if the source gives a name."
           },
+          "playerId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Player id on our side (GET /v2/players/{id}), set from 2026-12-10 when the source names the player and the fixture's lineups include him; null in every other case."
+          },
           "assists": {
             "type": "array",
             "items": {
@@ -61336,6 +61735,17 @@
               }
             ],
             "description": "Baseball (since 2026-11-27): the count, the outs and the occupied bases after the event, plus a runner’s move and the runs it brought in where that applies. Null for every other sport and for baseball events that carry none of it."
+          },
+          "freeThrow": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimelineFreeThrow"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Basketball: the free-throw trip (since 2026-12-10) — `awarded` on a freeThrowsAwarded event, after which each free throw carries “number of awarded”. Other events, and a free throw whose award is missing from the timeline, read null."
           }
         },
         "required": [
@@ -61349,6 +61759,7 @@
           "period",
           "position",
           "player",
+          "playerId",
           "assists",
           "points",
           "penaltyMinutes",
@@ -61357,7 +61768,8 @@
           "darts",
           "tableTennis",
           "americanFootball",
-          "baseball"
+          "baseball",
+          "freeThrow"
         ],
         "additionalProperties": false
       },
@@ -61906,6 +62318,36 @@
           "runs",
           "half",
           "kind"
+        ],
+        "additionalProperties": false
+      },
+      "TimelineFreeThrow": {
+        "type": "object",
+        "description": "The free-throw trip of a basketball timeline event (since 2026-12-10): on freeThrowsAwarded, how many free throws were given; each free throw (a goal or attemptMissed with points 1) gets its place in the trip. The source gives no link between a free throw and its award, so we group them: a trip is the 1-point shots by that side after its freeThrowsAwarded event, for as long as the clock stands and up to the awarded count. If one side has two trips open at once (say a technical free throw awarded after a shooting foul), a shooter carries on with the trip he started, while a shooter new to them is put on the most recent one.",
+        "properties": {
+          "awarded": {
+            "type": "integer",
+            "description": "How many free throws the trip holds (the 2 in “1 of 2”).",
+            "maximum": 9007199254740991,
+            "exclusiveMinimum": 0
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Position of this shot within the trip (the 1 in “1 of 2”); the freeThrowsAwarded event itself has null."
+          }
+        },
+        "required": [
+          "awarded",
+          "number"
         ],
         "additionalProperties": false
       },
@@ -63522,6 +63964,18 @@
           "other": "Any play type missing from this list."
         }
       },
+      "EsportsPeriodScores": {
+        "type": "string",
+        "enum": [
+          "gamesWon",
+          "inGame"
+        ],
+        "description": "What the score periods of an esports fixture hold.",
+        "x-enumDescriptions": {
+          "gamesWon": "One period per game, worth 1 to the winner and 0 to the loser; the source follows the series game by game.",
+          "inGame": "One period per game holding that game's own tally: map rounds in Counter-Strike, kills in Dota 2 and League of Legends; the source follows those games in depth."
+        }
+      },
       "LiveWireKind": {
         "type": "string",
         "enum": [
@@ -64516,6 +64970,22 @@
           "t": "Terrorists, who plant the bomb."
         }
       },
+      "EsportsStartingSide": {
+        "type": "string",
+        "enum": [
+          "ct",
+          "t",
+          "radiant",
+          "dire"
+        ],
+        "description": "The side a team opened an esports game on.",
+        "x-enumDescriptions": {
+          "ct": "Counter-Strike: Counter-Terrorists (defending the bomb sites).",
+          "t": "Counter-Strike: Terrorists (planting the bomb).",
+          "radiant": "Dota 2: Radiant, the team whose base sits bottom-left (shown green at the source).",
+          "dire": "Dota 2: Dire, the team whose base sits top-right (shown red at the source)."
+        }
+      },
       "BatterState": {
         "type": "string",
         "enum": [
@@ -65059,7 +65529,7 @@
           "down",
           "none"
         ],
-        "description": "Direction of a price’s most recent movement.",
+        "description": "Direction of a price’s most recent movement (never its direction against the opening price).",
         "x-enumDescriptions": {
           "up": "The price went up the last time it moved: the outcome is seen as less likely and pays out more.",
           "down": "The price went down the last time it moved: the outcome is seen as more likely and pays out less.",
