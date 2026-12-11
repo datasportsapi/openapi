@@ -3,7 +3,7 @@
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "info": {
     "title": "DataSportsAPI",
-    "version": "2026-12-10",
+    "version": "2026-12-11",
     "summary": "Real-time sports data over REST for 25 sports — scores, schedules, lineups, match statistics, tables, and team, player and league profiles.",
     "description": "One consistent data model for 25 sports: fixtures and live scores, lineups and statistics, standings, plus teams, players and leagues, delivered in real time over REST, WebSocket and webhooks, with an MCP server your AI assistant connects to.\n\nSuccessful responses use a `{ data, meta? }` envelope; failures return `{ error: { code, message } }` under a matching HTTP status. All ids are DataSportsAPI ids. Each component schema documents its fields, units and enum values, as does the data model (https://datasportsapi.com/markdown/reference.md). The WebSocket stream, webhooks and widgets are documented at https://datasportsapi.com/docs/.\n\nAvailability: live. Free is a 3-day trial with 100 requests in total and no card. When it ends, or once those requests are used up, your keys pause until you choose a paid plan; from then on they run again, with nothing to change in your code. Paused keys answer 402 free_trial_ended.",
     "contact": {
@@ -176,6 +176,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -348,6 +359,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/Coverage"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -585,6 +612,17 @@
                         },
                         "finishedCount": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -846,6 +884,17 @@
                         },
                         "limit": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -1195,6 +1244,17 @@
                         },
                         "utcTo": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -1436,6 +1496,17 @@
                         },
                         "utcTo": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -1785,6 +1856,17 @@
                         },
                         "utcTo": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -2027,6 +2109,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -2309,6 +2402,17 @@
                         },
                         "historyFrom": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -2540,6 +2644,17 @@
                         },
                         "utcTo": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -2723,6 +2838,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/Fixture"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -2904,6 +3035,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/Lineups"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -3085,6 +3232,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/Statistics"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -3276,6 +3439,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -3467,6 +3641,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -3658,6 +3843,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -3848,6 +4044,22 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -4029,6 +4241,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/MatchManagers"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -4223,6 +4451,17 @@
                         },
                         "historyFrom": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -4404,6 +4643,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/BestPlayers"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -4583,6 +4838,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/Momentum"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -4762,6 +5033,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/WinProbability"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -4941,6 +5228,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/WinProbability"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -5155,6 +5458,17 @@
                         },
                         "team": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -5338,6 +5652,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/PregameForm"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -5605,6 +5935,17 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -5788,6 +6129,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/TeamFormFixtures"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -5969,6 +6326,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/Streaks"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -6173,6 +6546,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -6374,6 +6758,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -6557,6 +6952,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/PlayerOfTheMatch"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -6743,7 +7154,19 @@
                     "meta": {
                       "type": "object",
                       "description": "count",
-                      "properties": {}
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -6925,6 +7348,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/Fixture"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -7124,6 +7563,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -7318,6 +7768,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -7499,6 +7960,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/AveragePositions"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -7678,6 +8155,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/Points"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -7859,6 +8352,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/Scorecard"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -8050,6 +8559,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -8243,6 +8763,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -8436,6 +8967,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -8636,6 +9178,17 @@
                       "properties": {
                         "gameId": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -8836,6 +9389,17 @@
                       "properties": {
                         "gameId": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -9036,6 +9600,17 @@
                       "properties": {
                         "gameId": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -9236,6 +9811,17 @@
                       "properties": {
                         "gameId": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -9440,6 +10026,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -9633,6 +10230,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -9816,6 +10424,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/TeamDetail"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -10055,6 +10679,17 @@
                         },
                         "hasNextPage": {
                           "type": "boolean"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -10248,6 +10883,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -10438,7 +11084,19 @@
                     "meta": {
                       "type": "object",
                       "description": "count",
-                      "properties": {}
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -10630,6 +11288,17 @@
                         },
                         "departureCount": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -10863,6 +11532,17 @@
                         },
                         "type": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -11096,6 +11776,17 @@
                         },
                         "type": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -11315,6 +12006,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -11509,6 +12211,17 @@
                         "historyFrom": {
                           "type": "string",
                           "format": "date"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -11699,7 +12412,19 @@
                     "meta": {
                       "type": "object",
                       "description": "count",
-                      "properties": {}
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -11908,6 +12633,17 @@
                         "historyFrom": {
                           "type": "string",
                           "format": "date"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -12101,6 +12837,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -12294,6 +13041,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -12487,6 +13245,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -12694,6 +13463,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -12887,6 +13667,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -13080,6 +13871,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -13283,6 +14085,17 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -13502,6 +14315,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -13685,6 +14509,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/FighterCareerStatistics"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -13876,6 +14716,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -14163,6 +15014,17 @@
                         },
                         "hasNextPage": {
                           "type": "boolean"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -14346,6 +15208,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/Fixture"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -14534,7 +15412,19 @@
                     "meta": {
                       "type": "object",
                       "description": "count, and historyFrom if your plan caused older matches to be dropped",
-                      "properties": {}
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -14723,7 +15613,19 @@
                     "meta": {
                       "type": "object",
                       "description": "count",
-                      "properties": {}
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -14912,7 +15814,19 @@
                     "meta": {
                       "type": "object",
                       "description": "count",
-                      "properties": {}
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -15101,7 +16015,19 @@
                     "meta": {
                       "type": "object",
                       "description": "count",
-                      "properties": {}
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -15283,6 +16209,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/Player"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -15474,6 +16416,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -15800,6 +16753,17 @@
                         },
                         "hasNextPage": {
                           "type": "boolean"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -15993,6 +16957,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -16204,6 +17179,17 @@
                         },
                         "hasNextPage": {
                           "type": "boolean"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -16437,6 +17423,17 @@
                         },
                         "type": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -16673,6 +17670,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -16804,6 +17812,269 @@
         ]
       }
     },
+    "/v2/players/{id}/pitches": {
+      "get": {
+        "operationId": "players.pitches",
+        "tags": [
+          "players"
+        ],
+        "summary": "Season pitches",
+        "description": "Baseball: the pitches a player batted against (role batter) or threw (role pitcher) over one league season. Every pitch carries its type, velocity, plate location, result and the count afterwards, plus the fielding spot when the ball was put in play, which is enough for a season pitch map or a spray chart. Available since 2026-12-11.\n\n**Note:** Each entry has the fields of the pitches in the at-bat list (/v2/fixtures/{id}/at-bats/{atBatId}/pitches): location is in MLB Gameday plate coordinates, strikeZone in feet and hitLocation on the 250 × 250 Gameday field. These pitches come without a game, opponent, timestamp or baserunners, since the source does not provide them. Expect a few thousand entries for a whole regular season.\n\n**Plans:** Every plan, Free included.",
+        "x-plans": [
+          "free",
+          "starter",
+          "pro",
+          "business",
+          "enterprise"
+        ],
+        "externalDocs": {
+          "description": "Docs page",
+          "url": "https://datasportsapi.com/docs/players/pitches/"
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "DataSportsAPI player id, a positive integer",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "league",
+            "in": "query",
+            "required": true,
+            "description": "league id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "season",
+            "in": "query",
+            "required": true,
+            "description": "season id, as listed by /v2/leagues/{id}/seasons",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": true,
+            "description": "batter (the pitches he faced at the plate) \\| pitcher (the pitches he threw)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "batter",
+                "pitcher"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "overall \\| home \\| away \\| regularSeason \\| playoffs \\| mainDraw (a tennis tournament’s main draw). When omitted, the season’s native type applies: overall if the season has one (football), otherwise regularSeason (NBA, NHL, …); meta.type reports the one applied",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "overall",
+                "home",
+                "away",
+                "regularSeason",
+                "playoffs",
+                "mainDraw"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SeasonPitches"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "league, season, role, type (as applied), count (number of pitches)",
+                      "properties": {
+                        "league": {
+                          "type": "integer"
+                        },
+                        "season": {
+                          "type": "integer"
+                        },
+                        "role": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "count": {
+                          "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "- bad_request — role is missing or is neither batter nor pitcher\n\nBad request (`bad_request`): the message lists the values the parameter accepts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown or revoked API key (`unauthorized`). Not counted against the quota.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account's free trial is over (`free_trial_ended`; `error.upgradeUrl` is the pricing page). Free gives each new account 3 days from sign-up with 100 requests in total for the whole trial; after the 3 days, all of the account's keys are refused on every route until a paid plan begins, and the key it already has is accepted again from then on.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "- history_not_in_plan — the season finished before your plan’s history window begins\n\nRefused, and not counted against the quota: your plan does not include this endpoint (`endpoint_not_in_plan`), the requested data lies before your plan's history window (`history_not_in_plan`; see `error.historyFrom`), or the caller's address is not the one on the account's IP allowlist (`ip_not_allowed`; the allowlist is part of every plan and holds one address or CIDR range). Keys of a person's extra accounts are refused with `account_suspended_multi_account`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "- no_data — no pitches exist for this player, role, league and season\n\nNot found (`not_found`), valid ids with no source data behind them (`no_data`, e.g. tracking of a fixture the source does not follow), or the player-statistics explorer asked for a league that is not football (`not_supported`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-minute rate exceeded (`rate_limited`, not counted against the quota) or the period's quota spent (`quota_exceeded`); wait the `Retry-After` seconds. `error.upgradeUrl` is the pricing page.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Our fault (`internal_error`); not counted against the quota. Your code may repeat the call with backoff; the SDKs leave a 500 to you and do not retry it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Upstream data temporarily unavailable (`upstream_unavailable`); try again once the `Retry-After` seconds have passed. Not counted against the quota.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "cURL",
+            "source": "curl -H \"Authorization: Bearer sk_live_…\" \\\n    \"https://api.datasportsapi.com/v2/players/{id}/pitches?league=…&season=…&role=…\""
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript",
+            "source": "const { data, meta } = await client.players.pitches(id, { league, season, role });"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "res = client.players.pitches(id, league=league, season=season, role=role)"
+          },
+          {
+            "lang": "Go",
+            "label": "Go",
+            "source": "res, err := client.Players.Pitches(ctx, id, &datasportsapi.PlayersPitchesParams{League: league, Season: season, Role: role})"
+          },
+          {
+            "lang": "Shell",
+            "label": "CLI",
+            "source": "$ dsa players pitches <id> --league <league> --season <season> --role <role>"
+          }
+        ]
+      }
+    },
     "/v2/leagues/{id}/shooting-zones": {
       "get": {
         "operationId": "leagues.shootingZones",
@@ -16913,6 +18184,17 @@
                         },
                         "type": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -17150,6 +18432,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -17364,6 +18657,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -17545,6 +18849,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/PlayerAttributes"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -17724,6 +19044,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/PlayerCharacteristics"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -17915,6 +19251,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -18111,6 +19458,17 @@
                         },
                         "historyFrom": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -18296,7 +19654,19 @@
                     "meta": {
                       "type": "object",
                       "description": "count (lines), and historyFrom if your plan caused older lines to be dropped",
-                      "properties": {}
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -18485,7 +19855,19 @@
                     "meta": {
                       "type": "object",
                       "description": "count",
-                      "properties": {}
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -18698,6 +20080,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -18915,6 +20308,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -19098,6 +20502,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/LeagueDetail"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -19289,6 +20709,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -19482,6 +20913,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -19688,6 +21130,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -19897,6 +21350,17 @@
                         },
                         "fixtureCount": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -20092,6 +21556,17 @@
                         "historyFrom": {
                           "type": "string",
                           "format": "date"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -20298,6 +21773,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -20498,6 +21984,17 @@
                       "properties": {
                         "season": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -20786,6 +22283,17 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -20986,6 +22494,17 @@
                       "properties": {
                         "season": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -21282,6 +22801,17 @@
                         },
                         "historyFrom": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -21559,6 +23089,17 @@
                         },
                         "hasNextPage": {
                           "type": "boolean"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -21803,6 +23344,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -22021,6 +23573,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -22221,6 +23784,17 @@
                       "properties": {
                         "season": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -22435,6 +24009,17 @@
                         },
                         "hasNextPage": {
                           "type": "boolean"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -22635,6 +24220,17 @@
                       "properties": {
                         "season": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -22841,6 +24437,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -23047,6 +24654,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -23247,6 +24865,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -23453,6 +25082,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -23672,6 +25312,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -23909,6 +25560,17 @@
                         },
                         "hasNextPage": {
                           "type": "boolean"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -24105,6 +25767,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -24322,6 +25995,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -24601,6 +26285,17 @@
                         },
                         "hasNextPage": {
                           "type": "boolean"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -24998,6 +26693,17 @@
                         },
                         "hasNextPage": {
                           "type": "boolean"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -25204,6 +26910,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -25410,6 +27127,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -25624,6 +27352,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -25817,6 +27556,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -26015,6 +27765,17 @@
                       "properties": {
                         "season": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -26219,6 +27980,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -26441,6 +28213,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -26678,6 +28461,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -26903,6 +28697,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -27112,6 +28917,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -27369,6 +29185,17 @@
                         },
                         "complete": {
                           "type": "boolean"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -27611,6 +29438,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -27823,6 +29661,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -28057,6 +29906,17 @@
                         },
                         "utcTo": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -28240,6 +30100,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/Race"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -28434,6 +30310,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -28650,6 +30537,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -28864,6 +30762,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -29051,6 +30960,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -29247,6 +31167,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -29430,6 +31361,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/SeriesRef"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -29621,6 +31568,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -29830,6 +31788,17 @@
                         },
                         "historyFrom": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -30056,6 +32025,17 @@
                         },
                         "figuresSource": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -30276,6 +32256,17 @@
                         },
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -30466,6 +32457,17 @@
                       "properties": {
                         "competitionCount": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -30697,6 +32699,17 @@
                         },
                         "historyFrom": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -30880,6 +32893,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/AgencyDetail"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -31071,6 +33100,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -31264,6 +33304,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -31457,6 +33508,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -31664,6 +33726,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -31854,6 +33927,17 @@
                       "properties": {
                         "stintCount": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -32085,6 +34169,17 @@
                         },
                         "historyFrom": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -32268,6 +34363,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/VenueProfile"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -32543,6 +34654,17 @@
                         },
                         "historyFrom": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -32789,6 +34911,17 @@
                         },
                         "hasNextPage": {
                           "type": "boolean"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -32976,6 +35109,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -33156,6 +35300,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/WinningOdds"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -33341,6 +35501,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -33534,7 +35705,19 @@
                     "meta": {
                       "type": "object",
                       "description": "season, count (number of markets)",
-                      "properties": {}
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -33784,6 +35967,17 @@
                         },
                         "utcTo": {
                           "type": "string"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -33963,6 +36157,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/TrackingSummary"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -34185,6 +36395,17 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -34415,6 +36636,17 @@
                         },
                         "hasNextPage": {
                           "type": "boolean"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -34604,6 +36836,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -34809,6 +37052,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/Export"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -34984,6 +37243,17 @@
                       "properties": {
                         "count": {
                           "type": "integer"
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
                         }
                       }
                     }
@@ -35164,6 +37434,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/Export"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -35348,6 +37634,22 @@
                         "url",
                         "expiresInSeconds"
                       ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -35535,7 +37837,7 @@
                 "type": "null"
               }
             ],
-            "description": "When a finished match ended. If we followed the match live, it is the finish as we recorded it; otherwise it is the source’s last change to the fixture, kept only when that falls within a believable length of match after the start (judged by how many periods the sport has and how long each lasts, or, for sports played in sets, by how long a match there normally takes). Cricket matches take the end as the source records it. Null for every fixture that is not finished, in every sport, and whenever the end cannot be pinned down with confidence. Before 2026-12-01 it could hold the source’s scheduled end, even ahead of the finish (a one-day international that was over early still read 16:00Z). A match spread over several days, such as a cricket Test, shows up in /v2/fixtures?date= for each day between startTime and endTime. Fixtures saved before 2026-11-26 read null until they are fetched again. Available since 2026-11-26."
+            "description": "When a finished match ended. If we followed the match live, it is the finish as we recorded it; otherwise it is the source’s last change to the fixture, kept only when that falls within a believable length of match after the start (judged by how many periods the sport has and how long each lasts, or, for sports played in sets, by how long a match there normally takes). Cricket matches take the end as the source records it. Null for every fixture that is not finished, in every sport, and whenever the end cannot be pinned down with confidence. Before 2026-12-01 it could hold the source’s scheduled end, even ahead of the finish (a one-day international that was over early still read 16:00Z). Fixtures saved before 2026-11-26 read null until they are fetched again. Available since 2026-11-26."
           },
           "updatedAt": {
             "anyOf": [
@@ -35549,6 +37851,18 @@
               }
             ],
             "description": "The last moment the result moved. Counted: the score (`current` of homeScore / awayScore), the status (type or code), the winner and the result note, so goals, new periods, the final, a postponement and any later correction, however late. Re-reading a match without those fields changing leaves it alone. A fixture first seen already settled (finished, postponed, …) takes the time of the source copy we read. Null for a match that has not started and never changed status, or when the time is unknown; a finished match untouched for 8 days shows its endTime. GET /v2/fixtures/changed lists what moved since an instant. Since 2026-12-10."
+          },
+          "scheduledEndTime": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the source plans the match to finish: for cricket, the close of play on the last scheduled day (about four hours after the start for a T20, five days for a Test). It is the source's figure and may stay as planned after an early finish or be set to the real finish. /v2/fixtures?date= lists the fixture on every day from startTime to scheduledEndTime, the way the source lists and counts it, so a Test shows on all five days (before, during and after play) and a T20 that starts before midnight on both of its days. Null when the source gives none (every sport but cricket for now), in which case the fixture appears on its start day only, and on a later day just while it is still going or finished after midnight. Available since 2026-12-11."
           },
           "league": {
             "anyOf": [
@@ -35684,6 +37998,28 @@
               }
             ],
             "description": "The away team. Null until that slot is settled (for instance a \"WQF1\" placeholder from the source)."
+          },
+          "homePlaceholder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "While the home side is still undecided (home is null): the label the source shows for that slot, such as \"C1\" (winner of group C) or \"W45 (Euro)\" (winner of match 45). Display text, never a key. It turns null as soon as a team is set; a fixture stored before 2026-12-11 stays null until it is read again. Available since 2026-12-11."
+          },
+          "awayPlaceholder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Label of the away slot while that side is undecided, as for homePlaceholder. Available since 2026-12-11."
           },
           "homeMembers": {
             "anyOf": [
@@ -35846,7 +38182,7 @@
                 "type": "null"
               }
             ],
-            "description": "MMA fixture lists only: where the home fighter sits in his division today, as of the list's latest refresh (0 is the champion). After the bout this can drift away from `homeRanking`, the rank he held on fight night. Null on /v2/fixtures/{id} (which keeps the fight-night rank), in other sports and for a fighter with no rank. Available since 2026-11-25."
+            "description": "MMA fixture lists only: where the home fighter sits in his division today (0 is the champion), taken from the newest list answer that mentioned him. Since 2026-12-11 a list read earlier than that answer, a past day for instance, shows the same current rank instead of the one from the day it was read. After the bout this can drift away from `homeRanking`, the rank he held on fight night. Null on /v2/fixtures/{id} (which keeps the fight-night rank), in other sports and for a fighter with no rank. Available since 2026-11-25."
           },
           "awayCurrentRanking": {
             "anyOf": [
@@ -36304,6 +38640,7 @@
           "startTime",
           "endTime",
           "updatedAt",
+          "scheduledEndTime",
           "league",
           "season",
           "round",
@@ -36317,6 +38654,8 @@
           "stage",
           "home",
           "away",
+          "homePlaceholder",
+          "awayPlaceholder",
           "homeMembers",
           "awayMembers",
           "homeScore",
@@ -36488,6 +38827,28 @@
             ],
             "description": "The away side, in the same form as home."
           },
+          "homePlaceholder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The source’s label for the home slot while that side is undecided (home null), identical to Fixture.homePlaceholder; it becomes null when a team is set. Available since 2026-12-11."
+          },
+          "awayPlaceholder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Label of the away slot while that side is undecided, as for homePlaceholder. Available since 2026-12-11."
+          },
           "startTime": {
             "anyOf": [
               {
@@ -36533,6 +38894,8 @@
           "league",
           "home",
           "away",
+          "homePlaceholder",
+          "awayPlaceholder",
           "startTime",
           "status",
           "homeScore",
@@ -36644,7 +39007,7 @@
             "additionalProperties": {
               "type": "number"
             },
-            "description": "The score split by period and keyed by PeriodKey — goals per half, quarter or period; games per set in tennis; points per set in volleyball and table tennis; runs per inning in baseball. Extra periods are included too: football and futsal use `extra1` / `extra2`; American football, basketball, handball, ice hockey, water polo and others use `overtime`; baseball extra innings run from `period10` upwards (`overtime` only if the source reports extra-innings runs as one total). When the source’s breakdown is complete the values sum to `current`; it is occasionally incomplete (some baseball leagues omit innings, a few futsal matches lack a half), and ice hockey or floorball decided by a shoot-out is intentionally one goal short (see `current`). Rugby: the source provides the half scores only at full time; during play period1 is set at half-time (the score at that moment), and once the second half is under way period2 is current minus period1; if we first pick up a fixture after the break, both stay empty until the final whistle (the score at half-time remains readable on the period entry in /v2/fixtures/{id}/events). Esports uses one key per game (map). What a key holds depends on how closely the source covers the match, not on the title, and Fixture.matchFormat.periodScores tells which: gamesWon stores 1 for each game a side won and 0 for the rest (games not played count as 0, through period5 in a best of 3); inGame stores the game's own score — the rounds the side took on that Counter-Strike map (13 / 6; when a map runs into overtime the source’s number may fall below the real round count, e.g. 13 against 15 on a map /games gives as 13–16), or its kills in a Dota 2 or League of Legends game, so those do not sum to `current`, which counts games won. Each game’s winner and score are on /fixtures/{id}/games. Empty when the source gives no breakdown."
+            "description": "The score split by period and keyed by PeriodKey — goals per half, quarter or period; games per set in tennis; points per set in volleyball and table tennis; runs per inning in baseball. Extra periods are included too: football and futsal use `extra1` / `extra2`; American football, basketball, handball, ice hockey, water polo and others use `overtime`; baseball extra innings run from `period10` upwards (`overtime` only if the source reports extra-innings runs as one total; and a football or futsal side with only an extra-time total is given `overtime` instead of `extra1` / `extra2`). When the source’s breakdown is complete the values sum to `current`, and where the source corrects a period a value can be negative so the sum still holds (period1 2 and period2 -1 for a `current` of 1); it is occasionally incomplete (some baseball leagues omit innings, a few futsal matches lack a half), and ice hockey or floorball decided by a shoot-out is intentionally one goal short (see `current`). Rugby: the source provides the half scores only at full time; during play period1 is set at half-time (the score at that moment), and once the second half is under way period2 is current minus period1; if we first pick up a fixture after the break, both stay empty until the final whistle (the score at half-time remains readable on the period entry in /v2/fixtures/{id}/events). Esports uses one key per game (map). What a key holds depends on how closely the source covers the match, not on the title, and Fixture.matchFormat.periodScores tells which: gamesWon stores 1 for each game a side won and 0 for the rest (games not played count as 0, through period5 in a best of 3); inGame stores the game's own score — the rounds the side took on that Counter-Strike map (13 / 6; when a map runs into overtime the source’s number may fall below the real round count, e.g. 13 against 15 on a map /games gives as 13–16), or its kills in a Dota 2 or League of Legends game, so those do not sum to `current`, which counts games won. Each game’s winner and score are on /fixtures/{id}/games. Empty when the source gives no breakdown."
           },
           "tieBreaks": {
             "type": "object",
@@ -36655,6 +39018,20 @@
               "type": "number"
             },
             "description": "Tennis: points won in each set’s tie-break, using the same keys as `periods` (e.g. { \"period2\": 7 })."
+          },
+          "unplayedPeriods": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PeriodKey"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The periods this side did not get to play although the match reached them, in match order and keyed like `periods`; the source marks them with an \"X\". Baseball: when the home team is ahead entering the ninth’s bottom half (or that of an extra inning) it skips its turn at bat, and the list reads [\"period9\"]; the source can flag it as soon as that inning starts. The matching `periods` value is 0 or absent, so this list is what tells \"did not bat\" from \"scored 0\". An empty list means none; null on fixtures stored before 2026-12-11 until they are read again. A WebSocket delta sends the whole list whenever it changes. Available since 2026-12-11."
           },
           "normalTime": {
             "anyOf": [
@@ -36765,6 +39142,7 @@
           "current",
           "periods",
           "tieBreaks",
+          "unplayedPeriods",
           "normalTime",
           "penalties",
           "aggregated",
@@ -38018,6 +40396,20 @@
             ],
             "description": "The headline score you would see on a scoreboard: goals, points, sets won (tennis / volleyball) or runs (cricket, baseball), counting extra time / overtime. Cricket super overs are left out too (since 2026-12-02): `current` holds the regulation total, so a tie later settled in a super over reads 133 v 133, and the super-over runs sit in `innings` under an entry with `superOver` true. Shoot-out goals are excluded and reported in `penalties` instead — except in ice hockey and, since 2026-11-23, floorball, where the shoot-out winner is given one extra goal (3-3 after overtime becomes 3-4). Before the start, and for fixtures whose coverage was canceled, it is null."
           },
+          "unplayedPeriods": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PeriodKey"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The periods this side did not get to play although the match reached them, in match order and keyed like `periods`; the source marks them with an \"X\". Baseball: when the home team is ahead entering the ninth’s bottom half (or that of an extra inning) it skips its turn at bat, and the list reads [\"period9\"]; the source can flag it as soon as that inning starts. The matching `periods` value is 0 or absent, so this list is what tells \"did not bat\" from \"scored 0\". An empty list means none; null on fixtures stored before 2026-12-11 until they are read again. A WebSocket delta sends the whole list whenever it changes. Available since 2026-12-11."
+          },
           "normalTime": {
             "anyOf": [
               {
@@ -38984,7 +41376,7 @@
                 "type": "null"
               }
             ],
-            "description": "An additional qualifier (e.g. \"Qualification\"); send it to /fixtures along with slug."
+            "description": "An additional qualifier (e.g. \"Qualification\"); send it to /fixtures along with slug. Where /rounds derives the list from the season’s fixtures, a qualifying-event round (Fixture.stage ends in \"Qualifying\") carries \"Qualification\" and is separate from the main draw round that shares its number and slug (a badminton case, since 2026-12-11). Requested without a prefix, that number and slug still gives the round without one."
           }
         },
         "required": [
@@ -40710,6 +43102,17 @@
               }
             ],
             "description": "Anticipated return time, if known."
+          },
+          "injuryStatus": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InjuryStatus"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "NFL only: how the league’s injury report lists him (out, questionable, injuredReserve, physicallyUnableToPerform; the values seen so far). It is finer than `availability`, which gives `out` to someone ruled out of this game and to someone on injured reserve alike. Null outside the NFL, when no status is given, and on lineups stored before 2026-12-11. Available since 2026-12-11."
           }
         },
         "required": [
@@ -40717,7 +43120,8 @@
           "availability",
           "reason",
           "description",
-          "expectedReturnAt"
+          "expectedReturnAt",
+          "injuryStatus"
         ],
         "additionalProperties": false
       },
@@ -40960,7 +43364,7 @@
         "properties": {
           "key": {
             "type": "string",
-            "description": "This event's identifier inside its fixture. Opaque: compare keys, never parse them. REST and the WebSocket events frames hand out the same value (`KeyedIncident.key`); if the source fixes the minute, the player or the detail, the key is unchanged and the frame reports an update, not a fresh event. Available since 2026-12-09; events of fixtures stored earlier keep an older key shape until they are read again."
+            "description": "This event's identifier inside its fixture. Opaque: compare keys, never parse them. REST and the WebSocket events frames hand out the same value (`KeyedIncident.key`); if the source fixes the minute, the player or the detail, the key is unchanged and the frame reports an update, not a fresh event. From 2026-12-11 the key also survives a deletion and re-entry as a fresh record, provided type, side and players match and, outside substitutions, so does the detail. Available since 2026-12-09; events of fixtures stored earlier keep an older key shape until they are read again."
           },
           "type": {
             "$ref": "#/components/schemas/IncidentType",
@@ -41383,7 +43787,7 @@
         "properties": {
           "key": {
             "type": "string",
-            "description": "Opaque identifier of the incident within its fixture, identical to `incident.key`; never parse it. A corrected minute, player or detail keeps the key and lands in `changes.updated`; an event the source withdraws lands in `changes.removed`. Available since 2026-12-09 (before it was built from type, side and minute, so a corrected minute meant a new key)."
+            "description": "Opaque identifier of the incident within its fixture, identical to `incident.key`; never parse it. A corrected minute, player or detail keeps the key and lands in `changes.updated`, and since 2026-12-11 so does an event the source enters again as a fresh record; an event the source withdraws lands in `changes.removed`. Available since 2026-12-09 (before it was built from type, side and minute, so a corrected minute meant a new key)."
           },
           "incident": {
             "$ref": "#/components/schemas/Incident",
@@ -46957,7 +49361,7 @@
                 "type": "null"
               }
             ],
-            "description": "Ice hockey only: every win that came after regulation, overtime and shoot-out together, in every table (since 2026-12-04; before that, tables that count shoot-outs separately, the KHL and the NHL’s league table, held overtime wins alone here). Where both columns are filled, regulationWins + overtimeWins gives wins, and overtimeWins − shootoutWins the wins in overtime proper. Null where no figure is listed."
+            "description": "Ice hockey only: every win that came after regulation, overtime and shoot-out together, in every table (since 2026-12-04; before that, tables that count shoot-outs separately, the KHL and the NHL’s league table, held overtime wins alone here). Where both columns are filled, regulationWins + overtimeWins gives wins, and overtimeWins − shootoutWins the wins in overtime proper. When a table lacks this column, the team’s figure is copied from a sibling table of that season covering identical games (since 2026-12-11 the NHL’s conference and division tables borrow from its league table), and our computed home / away tables work it out by counting matches. Stays null where the source has no overtime split for the season."
           },
           "overtimeLosses": {
             "anyOf": [
@@ -46983,7 +49387,7 @@
                 "type": "null"
               }
             ],
-            "description": "Ice hockey only: wins decided in regulation time, without overtime or a shoot-out, where the source’s table carries the figure (the NHL’s league table, though not its conference or division tables, as well as the KHL, SHL, AHL and the Champions Hockey League, …; also our computed home / away tables when the matches reproduce the source’s figures). Null elsewhere. Available since 2026-11-18."
+            "description": "Ice hockey only: wins decided in regulation time, without overtime or a shoot-out, where the source’s table carries the figure (the KHL, SHL, AHL, the Champions Hockey League and the NHL’s league table, …) or where wins less overtime-plus-shoot-out wins gives it (the NHL’s 2013/14–2020/21 league tables, since 2026-12-11). When a table lacks this column, the team’s figure is copied from a sibling table of that season covering identical games (since 2026-12-11 the NHL’s conference and division tables borrow from its league table), and our computed home / away tables work it out by counting matches. Stays null where the source has no overtime split for the season. Available since 2026-11-18."
           },
           "regulationLosses": {
             "anyOf": [
@@ -46996,7 +49400,7 @@
                 "type": "null"
               }
             ],
-            "description": "Ice hockey only: defeats within regulation time, for tables in which the source gives the figure (the NHL’s L column; its OTL column is `overtimeLosses`), or gives them as its losses (the NHL seasons 2013/14 to 2020/21, since 2026-11-23). Null elsewhere. Available since 2026-11-18."
+            "description": "Ice hockey only: defeats within regulation time, for tables in which the source gives the figure (the NHL’s L column; its OTL column is `overtimeLosses`), or uses them as its plain losses column (NHL 2013/14 to 2020/21, since 2026-11-23). When a table lacks this column, the team’s figure is copied from a sibling table of that season covering identical games (since 2026-12-11 the NHL’s conference and division tables borrow from its league table), and our computed home / away tables work it out by counting matches. Stays null where the source has no overtime split for the season. Available since 2026-11-18."
           },
           "shootoutWins": {
             "anyOf": [
@@ -47009,7 +49413,7 @@
                 "type": "null"
               }
             ],
-            "description": "Ice hockey only: shoot-out wins, where the source’s table counts them separately (the KHL, the NHL’s league table). In the NHL’s league table of 2013/14–2020/21 (since 2026-12-10) the table lists just the overtime-only and the overtime-plus-shoot-out results, so the shoot-out figure is derived by subtraction. They are part of `overtimeWins` too, so subtract them from it to get the wins in overtime proper. Null elsewhere. Available since 2026-11-18."
+            "description": "Ice hockey only: shoot-out wins, where the source’s table counts them separately (the KHL, the NHL’s league table). In the NHL’s league table of 2013/14–2020/21 (since 2026-12-10) the table lists just the overtime-only and the overtime-plus-shoot-out results, so the shoot-out figure is derived by subtraction. They are part of `overtimeWins` too, so subtract them from it to get the wins in overtime proper. When a table lacks this column, the team’s figure is copied from a sibling table of that season covering identical games (since 2026-12-11 the NHL’s conference and division tables borrow from its league table), and our computed home / away tables work it out by counting matches. Stays null where the source has no overtime split for the season. Available since 2026-11-18."
           },
           "shootoutLosses": {
             "anyOf": [
@@ -47022,7 +49426,7 @@
                 "type": "null"
               }
             ],
-            "description": "Ice hockey only: shoot-out losses, where the source’s table counts them separately (the KHL, the NHL’s league table). In the NHL’s league table of 2013/14–2020/21 (since 2026-12-10) the table lists just the overtime-only and the overtime-plus-shoot-out results, so the shoot-out figure is derived by subtraction. Because `overtimeLosses` includes shoot-out defeats, subtract shootoutLosses from overtimeLosses to get the defeats in overtime proper. Null elsewhere. Available since 2026-11-18."
+            "description": "Ice hockey only: shoot-out losses, where the source’s table counts them separately (the KHL, the NHL’s league table). In the NHL’s league table of 2013/14–2020/21 (since 2026-12-10) the table lists just the overtime-only and the overtime-plus-shoot-out results, so the shoot-out figure is derived by subtraction. Because `overtimeLosses` includes shoot-out defeats, subtract shootoutLosses from overtimeLosses to get the defeats in overtime proper. When a table lacks this column, the team’s figure is copied from a sibling table of that season covering identical games (since 2026-12-11 the NHL’s conference and division tables borrow from its league table), and our computed home / away tables work it out by counting matches. Stays null where the source has no overtime split for the season. Available since 2026-11-18."
           },
           "scoresFor": {
             "anyOf": [
@@ -47824,6 +50228,28 @@
             ],
             "description": "The away side; null until it has been determined."
           },
+          "homePlaceholder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The source’s label for the home slot while that side is undecided (home null), identical to Fixture.homePlaceholder; it becomes null when a team is set. Available since 2026-12-11."
+          },
+          "awayPlaceholder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Label of the away slot while that side is undecided, as for homePlaceholder. Available since 2026-12-11."
+          },
           "league": {
             "anyOf": [
               {
@@ -47833,7 +50259,7 @@
                 "type": "null"
               }
             ],
-            "description": "Competition the match belongs to; null if our data source does not name one."
+            "description": "The competition; null when the source names none. For a one-off competition with no league upstream (an exhibition, for example) it is the league record of its own that /v2/fixtures/{id} returns (since 2026-12-11)."
           },
           "startTime": {
             "anyOf": [
@@ -47863,6 +50289,8 @@
         "required": [
           "home",
           "away",
+          "homePlaceholder",
+          "awayPlaceholder",
           "league",
           "startTime",
           "status"
@@ -47918,7 +50346,7 @@
                 "type": "null"
               }
             ],
-            "description": "The player’s team. Baseball leaderboards fill it from our team record (since 2026-11-23) and leave it null for a player who turned out for several teams that season."
+            "description": "The player’s team. Baseball leaderboards fill it from our team record (since 2026-11-23). For a player the source lists with several teams in a season (a trade, or a move after it), a league leaderboard shows the team he finished that season with, as his own season statistics name it, and a team leaderboard shows that team (since 2026-12-11; boards stored earlier keep null until they refresh, within a day)."
           },
           "value": {
             "anyOf": [
@@ -48612,7 +51040,7 @@
             "additionalProperties": {
               "type": "number"
             },
-            "description": "Totals and averages for the season under v2 keys, which match the per-match key for the same measure (naming conventions for season figures: `…PerMatch` is the total divided by matches, `…Per90` is per 90 minutes, `average…` is a season mean, `…Percentage` runs 0–100, `<key>Against` holds the opponents’ figure, and units are spelled out in the key (`…Seconds`, `…Kmh`)). Football examples: appearances, minutesPlayed, goals, averageRating, expectedGoals, … — the complete football key list, with what each key measures, is under season statistic keys in this reference. Ratings are rounded to two decimal places.",
+            "description": "Totals and averages for the season under v2 keys, which match the per-match key for the same measure (naming conventions for season figures: `…PerMatch` is the total divided by matches, `…Per90` is per 90 minutes, `average…` is a season mean, `…Percentage` runs 0–100, `<key>Against` holds the opponents’ figure, and units are spelled out in the key (`…Seconds`, `…Kmh`)). Football examples: appearances, minutesPlayed, goals, averageRating, expectedGoals, … — season statistic keys in this reference explain every football, rugby, cricket and volleyball key, the ranked ice hockey ones and American football’s returns and longest touchdowns; a key missing there passes through under the source’s own name). Cricket: a bowler’s best innings figures are the two counts `bowlingBestWickets` and `bowlingBestRuns` (since 2026-12-11. Ratings are rounded to two decimal places.",
             "propertyNames": {
               "type": "string"
             }
@@ -48747,7 +51175,7 @@
                 "type": "null"
               }
             ],
-            "description": "Same as on Fixture: when a finished match ended, from our own live record of the finish, else from the source’s last change when that sits within a believable match length after the start (cricket: the source’s own record); null for any fixture not finished and whenever the end is uncertain (until 2026-12-01 it could be the scheduled end). A cricket Test or other multi-day match is in the date lists for each day from startTime to endTime. Available since 2026-11-26."
+            "description": "Same as on Fixture: when a finished match ended, from our own live record of the finish, else from the source’s last change when that sits within a believable match length after the start (cricket: the source’s own record); null for any fixture not finished and whenever the end is uncertain (until 2026-12-01 it could be the scheduled end). Available since 2026-11-26."
           },
           "updatedAt": {
             "anyOf": [
@@ -48761,6 +51189,18 @@
               }
             ],
             "description": "The last moment the result moved, under the same rules as on Fixture; null when unknown. Since 2026-12-10."
+          },
+          "scheduledEndTime": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the source plans the match to finish: for cricket, the close of play on the last scheduled day (about four hours after the start for a T20, five days for a Test). It is the source's figure and may stay as planned after an early finish or be set to the real finish. /v2/fixtures?date= lists the fixture on every day from startTime to scheduledEndTime, the way the source lists and counts it, so a Test shows on all five days (before, during and after play) and a T20 that starts before midnight on both of its days. Null when the source gives none (every sport but cricket for now), in which case the fixture appears on its start day only, and on a later day just while it is still going or finished after midnight. Available since 2026-12-11."
           },
           "league": {
             "anyOf": [
@@ -48896,6 +51336,28 @@
               }
             ],
             "description": "The away side; null until it is known (our data source shows a placeholder such as \"WQF1\")."
+          },
+          "homePlaceholder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "While the home side is still undecided (home is null): the label the source shows for that slot, such as \"C1\" (winner of group C) or \"W45 (Euro)\" (winner of match 45). Display text, never a key. It turns null as soon as a team is set; a fixture stored before 2026-12-11 stays null until it is read again. Available since 2026-12-11."
+          },
+          "awayPlaceholder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Label of the away slot while that side is undecided, as for homePlaceholder. Available since 2026-12-11."
           },
           "homeMembers": {
             "anyOf": [
@@ -49058,7 +51520,7 @@
                 "type": "null"
               }
             ],
-            "description": "MMA fixture lists only: where the home fighter sits in his division today, as of the list's latest refresh (0 is the champion). After the bout this can drift away from `homeRanking`, the rank he held on fight night. Null on /v2/fixtures/{id} (which keeps the fight-night rank), in other sports and for a fighter with no rank. Available since 2026-11-25."
+            "description": "MMA fixture lists only: where the home fighter sits in his division today (0 is the champion), taken from the newest list answer that mentioned him. Since 2026-12-11 a list read earlier than that answer, a past day for instance, shows the same current rank instead of the one from the day it was read. After the bout this can drift away from `homeRanking`, the rank he held on fight night. Null on /v2/fixtures/{id} (which keeps the fight-night rank), in other sports and for a fighter with no rank. Available since 2026-11-25."
           },
           "awayCurrentRanking": {
             "anyOf": [
@@ -49527,6 +51989,7 @@
           "startTime",
           "endTime",
           "updatedAt",
+          "scheduledEndTime",
           "league",
           "season",
           "round",
@@ -49540,6 +52003,8 @@
           "stage",
           "home",
           "away",
+          "homePlaceholder",
+          "awayPlaceholder",
           "homeMembers",
           "awayMembers",
           "homeScore",
@@ -58871,6 +61336,242 @@
         ],
         "additionalProperties": false
       },
+      "SeasonPitch": {
+        "type": "object",
+        "description": "A single pitch out of a player’s season in one league (baseball), with its type, velocity, plate crossing, result, resulting count and, for a ball in play, where it ended up. The fields mean what they do on Pitch. Available since 2026-12-11.",
+        "properties": {
+          "number": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pitch number within the at-bat, from 1; a play between pitches reuses the preceding pitch’s number (0 before the first pitch)."
+          },
+          "pitcherHand": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Handedness"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Hand the pitcher throws with."
+          },
+          "batterHand": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Handedness"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Side of the plate the batter stands on."
+          },
+          "pitchType": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PitchType"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kind of pitch; null for a play between pitches."
+          },
+          "speedKmh": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Speed at release. Unit: kilometersPerHour.",
+            "unit": "kilometersPerHour"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 14
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the ball passed the plate, as MLB Statcast zones: 1 to 9 form the strike zone, a 3 × 3 grid whose first cell is the top left from the catcher’s viewpoint; 11 to 14 are the four outside areas."
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PitchOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Result of the pitch; null for a play between pitches."
+          },
+          "outcomeCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The source’s own outcome code (\"bB\", \"kKS\", \"oFO\", …), for results that `other` leaves unnamed."
+          },
+          "balls": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Balls in the count once the pitch is recorded."
+          },
+          "strikes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Strikes in the count once the pitch is recorded."
+          },
+          "outs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Outs in the half-inning once the pitch is recorded."
+          },
+          "hit": {
+            "type": "boolean",
+            "description": "`true` for a base hit."
+          },
+          "battedBall": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BattedBall"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ball in play, if there was one."
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlotPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Plate crossing point in MLB Gameday pitch-plot coordinates (pixels in its plate view, x towards the catcher’s right and y pointing down); null for a play between pitches and when the source lacks it."
+          },
+          "strikeZone": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "top": {
+                    "type": "number"
+                  },
+                  "bottom": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "top",
+                  "bottom"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Strike zone of the batter for this pitch, as the heights of its top and bottom edge above the ground in feet (MLB Statcast)."
+          },
+          "hitLocation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlotPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Place where a batted ball was picked up, in MLB Gameday hit coordinates (pixels on its 250 × 250 field image, home plate about x 125, y 200), which is what a spray chart plots."
+          }
+        },
+        "required": [
+          "number",
+          "pitcherHand",
+          "batterHand",
+          "pitchType",
+          "speedKmh",
+          "zone",
+          "outcome",
+          "outcomeCode",
+          "balls",
+          "strikes",
+          "outs",
+          "hit",
+          "battedBall",
+          "location",
+          "strikeZone",
+          "hitLocation"
+        ],
+        "additionalProperties": false
+      },
+      "SeasonPitches": {
+        "type": "object",
+        "description": "The pitches a baseball player batted against, or threw, across one league season; the basis of a season pitch map and spray chart. Available since 2026-12-11.",
+        "properties": {
+          "pitches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeasonPitch"
+            },
+            "description": "The season’s pitches in the order the source lists them: game by game, each game in sequence."
+          }
+        },
+        "required": [
+          "pitches"
+        ],
+        "additionalProperties": false
+      },
       "LeagueGroup": {
         "type": "object",
         "description": "One group of a league season’s group stage; today these are tennis round robins, the groups of the ATP and WTA Finals.",
@@ -64176,6 +66877,30 @@
           "other": "A reason from the source that DataSportsAPI has not classified yet."
         }
       },
+      "InjuryStatus": {
+        "type": "string",
+        "enum": [
+          "out",
+          "outForSeason",
+          "injuredReserve",
+          "physicallyUnableToPerform",
+          "dayToDay",
+          "doubtful",
+          "questionable",
+          "other"
+        ],
+        "description": "How an ongoing injury affects selection.",
+        "x-enumDescriptions": {
+          "out": "Unavailable until the expected return date.",
+          "outForSeason": "Sidelined for the remainder of the season (outForSeason in the source, observed on NBA squads on 2026-10-25).",
+          "injuredReserve": "Listed on injured reserve by the league (NHL, NFL; injuredReserve in the source, first noticed on NHL squads on 2026-11-22): unavailable, and barred from returning until the list’s minimum stay has passed. Available since 2026-11-23.",
+          "physicallyUnableToPerform": "NFL physically-unable-to-perform list: the player is off the active roster because of an injury that predates the season (seen among the absentees of NFL lineups from 2026-12-05 to 12-09). Available since 2026-12-11.",
+          "dayToDay": "Day to day; could feature in the next match.",
+          "doubtful": "A doubt for the next match.",
+          "questionable": "Listed as questionable for the next match, a smaller doubt than `doubtful` (the NFL’s injury report). Available since 2026-12-07.",
+          "other": "A status without a mapping yet; we log the source’s value."
+        }
+      },
       "SupportStaffRole": {
         "type": "string",
         "enum": [
@@ -65116,28 +67841,6 @@
           "powerForward": "Power forward (PF).",
           "center": "Center (C).",
           "other": "A code outside that list; it is logged and mapped once seen."
-        }
-      },
-      "InjuryStatus": {
-        "type": "string",
-        "enum": [
-          "out",
-          "outForSeason",
-          "injuredReserve",
-          "dayToDay",
-          "doubtful",
-          "questionable",
-          "other"
-        ],
-        "description": "The effect an ongoing injury has on selection.",
-        "x-enumDescriptions": {
-          "out": "Unavailable until the expected return date.",
-          "outForSeason": "Sidelined for the remainder of the season (outForSeason in the source, observed on NBA squads on 2026-10-25).",
-          "injuredReserve": "Listed on injured reserve by the league (NHL, NFL; injuredReserve in the source, first noticed on NHL squads on 2026-11-22): unavailable, and barred from returning until the list’s minimum stay has passed. Available since 2026-11-23.",
-          "dayToDay": "Day to day; could feature in the next match.",
-          "doubtful": "A doubt for the next match.",
-          "questionable": "Listed as questionable for the next match, a smaller doubt than `doubtful` (the NFL’s injury report). Available since 2026-12-07.",
-          "other": "A status without a mapping yet; we log the source’s value."
         }
       },
       "DepthChartPosition": {
