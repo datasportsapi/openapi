@@ -3,7 +3,7 @@
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "info": {
     "title": "DataSportsAPI",
-    "version": "2026-12-11",
+    "version": "2026-12-12",
     "summary": "Real-time sports data over REST for 25 sports — scores, schedules, lineups, match statistics, tables, and team, player and league profiles.",
     "description": "One consistent data model for 25 sports: fixtures and live scores, lineups and statistics, standings, plus teams, players and leagues, delivered in real time over REST, WebSocket and webhooks, with an MCP server your AI assistant connects to.\n\nSuccessful responses use a `{ data, meta? }` envelope; failures return `{ error: { code, message } }` under a matching HTTP status. All ids are DataSportsAPI ids. Each component schema documents its fields, units and enum values, as does the data model (https://datasportsapi.com/markdown/reference.md). The WebSocket stream, webhooks and widgets are documented at https://datasportsapi.com/docs/.\n\nAvailability: live. Free is a 3-day trial with 100 requests in total and no card. When it ends, or once those requests are used up, your keys pause until you choose a paid plan; from then on they run again, with nothing to change in your code. Paused keys answer 402 free_trial_ended.",
     "contact": {
@@ -91,7 +91,7 @@
     {
       "name": "tracking",
       "x-displayName": "Tracking",
-      "description": "Tracking. Enterprise only. These endpoints are the REST side of the tracking data, and the tracking:{id} WebSocket channel sends the same data as live frames. Two rules hold for all of it. Positions follow the coordinate frame named in TrackingSummary.coordinates, and that frame differs by sport. Darts has no coordinates at all; each dart is placed by the bed it landed in. Tennis uses millimetres, with the centre of the net as the origin. Football, basketball and ice hockey use a 0–100 grid on which the home side attacks towards x = 100 for the whole match. Baseball has none either: its entries say where the runners stand, not where anyone is. A player named in tracking data is a name from the match squad, without an id. What a match holds depends on its sport. Football: a ball track and events during play (the flow of play, meaning attack, dangerous attack, ball safe and change of possession, and within seconds also goals, shots, cards, substitutions and set pieces), followed after the match by the events with positions and passes. Tennis: the positions of the ball and the players as the match is played, with every serve and point. Basketball and ice hockey: a match timeline with the location of each shot, live since 2026-11-13; basketball has post-match events as well. Darts: a live timeline in which each dart and each visit is an entry (since 2026-11-13). Football and tennis gained a live timeline on 2026-11-23, about 1–2 seconds behind play. Since 2026-11-24 table tennis and American football have live timelines too: every point in table tennis, which has no coordinates, and every play in American football, placed on a single axis of yards from the home goal line (field). Baseball joined on 2026-11-27 with a pitch-by-pitch timeline. Live positions of the players are not part of the API: only the live match tracker widget draws them. Tracking has been available since 2026-11-12, for matches from 2026-11-07 on."
+      "description": "Tracking. Enterprise only. These endpoints are the REST side of the tracking data, and the tracking:{id} WebSocket channel sends the same data as live frames. Two rules hold for all of it. Positions follow the coordinate frame named in TrackingSummary.coordinates, and that frame differs by sport. Darts has no coordinates at all; each dart is placed by the bed it landed in. Tennis uses millimetres, with the centre of the net as the origin. Football, basketball and ice hockey use a 0–100 grid on which the home side attacks towards x = 100 for the whole match. Baseball has none either: its entries say where the runners stand, not where anyone is. A player named in tracking data is a name from the match squad, without an id. What a match holds depends on its sport. Football: a ball track and events during play (the flow of play, meaning attack, dangerous attack, ball safe and change of possession, and within seconds also goals, shots, cards, substitutions and set pieces), followed after the match by the events with positions and passes. Tennis: the positions of the ball and the players as the match is played, with every serve and point. Basketball and ice hockey: a match timeline with the location of each shot, live since 2026-11-13; basketball has post-match events as well. Darts: a live timeline in which each dart and each visit is an entry (since 2026-11-13). Football and tennis gained a live timeline on 2026-11-23, about 1–2 seconds behind play. Since 2026-11-24 table tennis and American football have live timelines too: every point in table tennis, which has no coordinates, and every play in American football, placed on a single axis of yards from the home goal line (field). Baseball joined on 2026-11-27 with a pitch-by-pitch timeline. Live positions of the players are not part of the API: only the live match tracker widget draws them. Two more live feeds followed: ice hockey’s scout puck spots (/tracking/spots, since 2026-12-11) and table tennis rally events with both players’ positions (/tracking/rally, since 2026-12-12); basketball’s ball track is made of the scout’s ball spots. Tracking has been available since 2026-11-12, for matches from 2026-11-07 on."
     },
     {
       "name": "exports",
@@ -36116,7 +36116,7 @@
           "tracking"
         ],
         "summary": "Tracking summary",
-        "description": "Which tracking data a fixture holds (Enterprise only): its sport and coordinate frame, startedAt (taken from the fixture’s own start), a final flag once the match is over (not while it is only interrupted or suspended), a complete flag once the post-match read is in, how many ball frames, how many tracked events and how many timeline entries it holds.\n\n**Note:** Two flags tell you when to read again: final turns true once the match has ended for good (finished, canceled, abandoned or postponed; a match that is interrupted or suspended will probably continue, so it stays false, and since 2026-12-06 a trackingStatus frame with final false marks both the stop and the restart), and complete when the post-match read is in, which happens between a few minutes and an hour after the end (a trackingStatus frame announces it on the WebSocket). Fetch the events and the timeline again once complete is true, because the passes of a football match, most of its event details and the basketball events exist only from then on. Before that you have what arrives live: in football the goals, shots, cards, substitutions, set pieces and flow of play, each about 9 seconds after it happened (roughly 15 at most), in basketball, ice hockey and darts the timeline, about 5 seconds behind, in football and tennis (since 2026-11-23) the timeline, some 1–2 seconds behind, and in table tennis and American football (since 2026-11-24) the timeline, about a second behind (on the WebSocket, the timelineEvent frames). The ball track is a different case: it is made of the frames the source captured live, and a frame missed during play is never filled in later.\n\n**Plans:** Requires the Enterprise plan; every other plan receives 403 endpoint_not_in_plan.",
+        "description": "Which tracking data a fixture holds (Enterprise only): its sport and coordinate frame, startedAt (taken from the fixture’s own start), a final flag once the match is over (not while it is only interrupted or suspended), a complete flag once the post-match read is in, how many ball frames, how many scout spot sets, how many rally events, how many tracked events and how many timeline entries it holds.\n\n**Note:** Two flags tell you when to read again: final turns true once the match has ended for good (finished, canceled, abandoned or postponed; a match that is interrupted or suspended will probably continue, so it stays false, and since 2026-12-06 a trackingStatus frame with final false marks both the stop and the restart), and complete when the post-match read is in, which happens between a few minutes and an hour after the end (a trackingStatus frame announces it on the WebSocket). Fetch the events and the timeline again once complete is true, because the passes of a football match, most of its event details and the basketball events exist only from then on. Before that you have what arrives live: in football the goals, shots, cards, substitutions, set pieces and flow of play, each about 9 seconds after it happened (roughly 15 at most), in basketball, ice hockey and darts the timeline, about 5 seconds behind, in football and tennis (since 2026-11-23) the timeline, some 1–2 seconds behind, and in table tennis and American football (since 2026-11-24) the timeline, about a second behind (on the WebSocket, the timelineEvent frames). The ball track is a different case: it is made of the frames the source captured live, and a frame missed during play is never filled in later.\n\n**Plans:** Requires the Enterprise plan; every other plan receives 403 endpoint_not_in_plan.",
         "x-plans": [
           "enterprise"
         ],
@@ -36309,7 +36309,7 @@
           "tracking"
         ],
         "summary": "Ball track",
-        "description": "Ball positions recorded live for a football or tennis match, oldest first, on Enterprise only: about 14 positions per minute of football play on the 0–100 pitch, about one per tennis shot, measured in millimetres from the net. Each call returns up to limit frames recorded after since; to read on, send meta.next as the next since.\n\n**Note:** Basketball, ice hockey, darts, table tennis, American football and baseball keep their play in /tracking/timeline instead of a ball track, so for them, as for matches the source does not follow, the list comes back empty. To poll a match in progress, send the at of the newest frame you already hold as since. The tracking:{id} channel is the alternative: it pushes each frame within about a second.\n\n**Plans:** Requires the Enterprise plan; every other plan receives 403 endpoint_not_in_plan.",
+        "description": "Ball positions recorded live, oldest first, on Enterprise only: a football match gives about 14 per minute of play on the 0–100 pitch, a tennis match about one per shot in millimetres from the net, and a basketball match (since 2026-12-11) the scout’s ball spots, each placed where the source’s scout last put the ball, on the 0–100 court of the timeline. Each call returns up to limit frames recorded after since; to read on, send meta.next as the next since.\n\n**Note:** Basketball returns scout spots rather than an unbroken track: about one spot per 1–10 seconds of live play, none during stoppages, and only for matches where the scout marks the ball (KBL, for one). Position them using the court frame shared with /tracking/timeline and /tracking/events (values 0–100; the home side shoots towards x = 100 in every period; y runs like theirs), and move the ball between consecutive spots across the time between them. A spot’s side tells which team the scout assigned the ball to, which is how the source’s tracker colours it (since 2026-12-12); older spots and other sports have null there. Ice hockey’s scout puck spots have their own endpoint, /tracking/spots; darts, table tennis, American football and baseball keep their play in /tracking/timeline (table tennis rallies are in /tracking/rally), so for them, as for matches the source does not follow, this list comes back empty. To poll a match in progress, send the at of the newest frame you already hold as since. The tracking:{id} channel is the alternative: it pushes each frame within about a second.\n\n**Plans:** Requires the Enterprise plan; every other plan receives 403 endpoint_not_in_plan.",
         "x-plans": [
           "enterprise"
         ],
@@ -36533,6 +36533,476 @@
             "lang": "Shell",
             "label": "CLI",
             "source": "$ dsa tracking ball <id>"
+          }
+        ]
+      }
+    },
+    "/v2/fixtures/{id}/tracking/spots": {
+      "get": {
+        "operationId": "tracking.spots",
+        "tags": [
+          "tracking"
+        ],
+        "summary": "Scout puck spots",
+        "description": "Ice hockey only, Enterprise only (since 2026-12-11): puck positions the source’s scout reported, grouped in sets and listed oldest set first. Every set carries as many as 4 spots, the freshest first, and names for each the side holding the puck; coordinates run 0–100 along the rink. Each call returns up to limit sets after since; to read on, send meta.next as the next since.\n\n**Note:** A set is no track: the source stamps it just once (at, the moment it last changed; a fresh set shows up every second or two while play runs) and the individual spots none, so draw the newest set exactly as received (on the source’s own live tracker these are 4 dots, the latest one highlighted) and never interpolate between spots. The rink uses the same frame as the timeline, with the home side attacking towards x = 100 in every period. Only matches where the scout follows the puck have sets; otherwise, and for every other sport, the list is empty. Live, the tracking:{id} snapshot holds the newest set in spots, and scoutSpots frames overwrite it.\n\n**Plans:** Requires the Enterprise plan; every other plan receives 403 endpoint_not_in_plan.",
+        "x-plans": [
+          "enterprise"
+        ],
+        "externalDocs": {
+          "description": "Docs page",
+          "url": "https://datasportsapi.com/docs/tracking/spots/"
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "fixture id issued by DataSportsAPI, a positive integer",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "description": "return only sets after this instant (ISO-8601 with any offset; the instant itself is excluded) — meta.next from the previous page, or the at of your newest set",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "sets per page, 1–5000 (5000 if omitted)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000,
+              "default": 5000
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ScoutSpots"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "count, hasNextPage, next (the since value for the following page, or null)",
+                      "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
+                        "hasNextPage": {
+                          "type": "boolean"
+                        },
+                        "next": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "- bad_request — since or limit is malformed\n\nBad request (`bad_request`): the message lists the values the parameter accepts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown or revoked API key (`unauthorized`). Not counted against the quota.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account's free trial is over (`free_trial_ended`; `error.upgradeUrl` is the pricing page). Free gives each new account 3 days from sign-up with 100 requests in total for the whole trial; after the 3 days, all of the account's keys are refused on every route until a paid plan begins, and the key it already has is accepted again from then on.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "- endpoint_not_in_plan — returned on every plan except Enterprise\n\nRefused, and not counted against the quota: your plan does not include this endpoint (`endpoint_not_in_plan`), the requested data lies before your plan's history window (`history_not_in_plan`; see `error.historyFrom`), or the caller's address is not the one on the account's IP allowlist (`ip_not_allowed`; the allowlist is part of every plan and holds one address or CIDR range). Keys of a person's extra accounts are refused with `account_suspended_multi_account`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "- not_found — DataSportsAPI never issued this id\n\nNot found (`not_found`), valid ids with no source data behind them (`no_data`, e.g. tracking of a fixture the source does not follow), or the player-statistics explorer asked for a league that is not football (`not_supported`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-minute rate exceeded (`rate_limited`, not counted against the quota) or the period's quota spent (`quota_exceeded`); wait the `Retry-After` seconds. `error.upgradeUrl` is the pricing page.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Our fault (`internal_error`); not counted against the quota. Your code may repeat the call with backoff; the SDKs leave a 500 to you and do not retry it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Upstream data temporarily unavailable (`upstream_unavailable`); try again once the `Retry-After` seconds have passed. Not counted against the quota.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "cURL",
+            "source": "curl -H \"Authorization: Bearer sk_live_…\" \\\n    \"https://api.datasportsapi.com/v2/fixtures/{id}/tracking/spots\""
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript",
+            "source": "const { data, meta } = await client.tracking.spots(id);"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "res = client.tracking.spots(id)"
+          },
+          {
+            "lang": "Go",
+            "label": "Go",
+            "source": "res, err := client.Tracking.Spots(ctx, id, &datasportsapi.TrackingSpotsParams{})"
+          },
+          {
+            "lang": "Shell",
+            "label": "CLI",
+            "source": "$ dsa tracking spots <id>"
+          }
+        ]
+      }
+    },
+    "/v2/fixtures/{id}/tracking/rally": {
+      "get": {
+        "operationId": "tracking.rally",
+        "tags": [
+          "tracking"
+        ],
+        "summary": "Table tennis rallies",
+        "description": "Table tennis only, Enterprise only (since 2026-12-12): events of the rallies in time order. Serves, table bounces (x, y, plus height z), nets, lets and rally ends are listed, each with the positions of both players; units are centimetres on the table’s frame, where the home player’s end is x = 0 for every game and the net lies at x = 137. Each call returns up to limit events after since; to read on, send meta.next as the next since.\n\n**Note:** A rally’s events share the same game and rally numbers. For a serve, side names the server; a bounce is on the table (z 0). Between those the ball is airborne, and when two successive bounces land on opposite halves, the player standing at the first bounce’s end hit the ball (the source reports few strokes itself). Players switch ends after each game, yet the frame stays fixed: home is x = 0 throughout. Events exist only for matches whose tracker draws the rally, about one per second of play (Czech Liga Pro, WTT); otherwise, and in all other sports, nothing is listed. Live, the tracking:{id} snapshot holds the newest events in rally, and rallyEvent frames add, replace or remove them by key.\n\n**Plans:** Requires the Enterprise plan; every other plan receives 403 endpoint_not_in_plan.",
+        "x-plans": [
+          "enterprise"
+        ],
+        "externalDocs": {
+          "description": "Docs page",
+          "url": "https://datasportsapi.com/docs/tracking/rally/"
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "fixture id issued by DataSportsAPI, a positive integer",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "description": "return only events after this instant (ISO-8601 with any offset; the instant itself is excluded) — meta.next from the previous page, or the at of your newest event",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "events per page, 1–5000 (5000 if omitted, enough for a whole match)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000,
+              "default": 5000
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RallyEvent"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "count, hasNextPage, next (the since value for the following page, or null)",
+                      "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
+                        "hasNextPage": {
+                          "type": "boolean"
+                        },
+                        "next": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "media": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Null on plans with images. On the Free trial, whose answers carry every image URL (logos, photos, flags, thumbnails) as null, a note saying where images are available."
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "- bad_request — since or limit is malformed\n\nBad request (`bad_request`): the message lists the values the parameter accepts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown or revoked API key (`unauthorized`). Not counted against the quota.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account's free trial is over (`free_trial_ended`; `error.upgradeUrl` is the pricing page). Free gives each new account 3 days from sign-up with 100 requests in total for the whole trial; after the 3 days, all of the account's keys are refused on every route until a paid plan begins, and the key it already has is accepted again from then on.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "- endpoint_not_in_plan — returned on every plan except Enterprise\n\nRefused, and not counted against the quota: your plan does not include this endpoint (`endpoint_not_in_plan`), the requested data lies before your plan's history window (`history_not_in_plan`; see `error.historyFrom`), or the caller's address is not the one on the account's IP allowlist (`ip_not_allowed`; the allowlist is part of every plan and holds one address or CIDR range). Keys of a person's extra accounts are refused with `account_suspended_multi_account`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "- not_found — DataSportsAPI never issued this id\n\nNot found (`not_found`), valid ids with no source data behind them (`no_data`, e.g. tracking of a fixture the source does not follow), or the player-statistics explorer asked for a league that is not football (`not_supported`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-minute rate exceeded (`rate_limited`, not counted against the quota) or the period's quota spent (`quota_exceeded`); wait the `Retry-After` seconds. `error.upgradeUrl` is the pricing page.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Our fault (`internal_error`); not counted against the quota. Your code may repeat the call with backoff; the SDKs leave a 500 to you and do not retry it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Upstream data temporarily unavailable (`upstream_unavailable`); try again once the `Retry-After` seconds have passed. Not counted against the quota.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "cURL",
+            "source": "curl -H \"Authorization: Bearer sk_live_…\" \\\n    \"https://api.datasportsapi.com/v2/fixtures/{id}/tracking/rally\""
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript",
+            "source": "const { data, meta } = await client.tracking.rally(id);"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "res = client.tracking.rally(id)"
+          },
+          {
+            "lang": "Go",
+            "label": "Go",
+            "source": "res, err := client.Tracking.Rally(ctx, id, &datasportsapi.TrackingRallyParams{})"
+          },
+          {
+            "lang": "Shell",
+            "label": "CLI",
+            "source": "$ dsa tracking rally <id>"
           }
         ]
       }
@@ -45455,6 +45925,39 @@
         ],
         "additionalProperties": false
       },
+      "TennisFault": {
+        "type": "object",
+        "description": "The serve and the call on a tennis fault row (tracked play-by-play; since 2026-12-12).",
+        "properties": {
+          "serve": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The serve that faulted (camelCase): first means a second serve comes next, second means a double fault; null if not given."
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What was called (camelCase): net for a serve into the net, footFault, or other (out, long, wide …); null if not given."
+          }
+        },
+        "required": [
+          "serve",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
       "TennisGame": {
         "type": "object",
         "description": "A single game within a tennis set.",
@@ -46811,6 +47314,17 @@
             ],
             "description": "Esports: how many games (maps) the series is played over (\"best of 3\")."
           },
+          "gameAdvantage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Side"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Esports: the side that begins the series already a game (map) up, for instance the upper-bracket finalist in a double-elimination grand final. That game is counted in ScoreSide.current but not in `periods`, so a 3-0 best-of-5 grand final lists two played maps. Null when no side starts ahead, outside esports, and on fixtures saved earlier than 2026-12-12 that were not re-read. Since 2026-12-12."
+          },
           "periodScores": {
             "anyOf": [
               {
@@ -46827,6 +47341,7 @@
           "bestOfSets",
           "bestOfLegs",
           "bestOfGames",
+          "gameAdvantage",
           "periodScores"
         ],
         "additionalProperties": false
@@ -47009,6 +47524,19 @@
               }
             ],
             "description": "Compass point the wind blows from (\"SE\", \"SSE\")."
+          },
+          "precipitationMm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rain or snow (as water) for the hour in millimetres, as the weather source gives it; 0 means none. Null when the source gives nothing, and on weather saved before 2026-12-12 and not read again since. Since 2026-12-12. Unit: millimeters.",
+            "unit": "millimeters"
           }
         },
         "required": [
@@ -47021,7 +47549,8 @@
           "humidityPercent",
           "cloudCoverPercent",
           "windSpeedKmh",
-          "windDirection"
+          "windDirection",
+          "precipitationMm"
         ],
         "additionalProperties": false
       },
@@ -52617,6 +53146,56 @@
               }
             ],
             "description": "URL of the circuit map on our CDN, drawn as light lines on a dark background; null if the source has none or it has not been uploaded yet. Available since 2026-11-20."
+          },
+          "trackType": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OvalTrackType"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "NASCAR tracks: what kind of track it is (short track, intermediate, superspeedway, road course); null for other series. Since 2026-12-12."
+          },
+          "banking": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "NASCAR tracks: banking angles in degrees, per section of the track, kept in the source's text form (\"Turns: 31, Tri-Oval: 18, Backstretch: 3\"). Meant for display. Null on road courses and in other series. Since 2026-12-12."
+          },
+          "frontstretchMeters": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "NASCAR ovals: length of the frontstretch (the start / finish straight) in metres, converted from the feet the source uses. Null where the source gives none. Since 2026-12-12. Unit: meters.",
+            "unit": "meters"
+          },
+          "backstretchMeters": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "NASCAR ovals: length of the backstretch in metres, converted from the feet the source uses. Null where the source gives none. Since 2026-12-12. Unit: meters.",
+            "unit": "meters"
           }
         },
         "required": [
@@ -52624,7 +53203,11 @@
           "city",
           "country",
           "lengthMeters",
-          "image"
+          "image",
+          "trackType",
+          "banking",
+          "frontstretchMeters",
+          "backstretchMeters"
         ],
         "additionalProperties": false
       },
@@ -52806,6 +53389,17 @@
               }
             ],
             "description": "Who won — the main race in motorsport, the general classification in a cycling stage race — filled only after the finish. Drivers and riders are TeamRefs (kind individual), just as tennis players are."
+          },
+          "hasTeamResults": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True when the source also publishes a teams' table (constructors or manufacturers) for the race alongside the drivers' one; null when it does not tell (NASCAR), and on races saved before 2026-12-12 and not re-read. That teams' table is not available from us yet. Since 2026-12-12."
           }
         },
         "required": [
@@ -52824,7 +53418,8 @@
           "laps",
           "distanceMeters",
           "category",
-          "winner"
+          "winner",
+          "hasTeamResults"
         ],
         "additionalProperties": false
       },
@@ -53067,6 +53662,17 @@
               }
             ],
             "description": "Who won — the main race in motorsport, the general classification in a cycling stage race — filled only after the finish. Drivers and riders are TeamRefs (kind individual), just as tennis players are."
+          },
+          "hasTeamResults": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True when the source also publishes a teams' table (constructors or manufacturers) for the race alongside the drivers' one; null when it does not tell (NASCAR), and on races saved before 2026-12-12 and not re-read. That teams' table is not available from us yet. Since 2026-12-12."
           }
         },
         "required": [
@@ -53085,7 +53691,8 @@
           "laps",
           "distanceMeters",
           "category",
-          "winner"
+          "winner",
+          "hasTeamResults"
         ],
         "additionalProperties": false
       },
@@ -53295,6 +53902,28 @@
             ],
             "description": "The box score of a NASCAR race (lead changes, cautions, average speed and duration). Every other session and series has null here. Available since 2026-11-20."
           },
+          "rallyDay": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Weekday"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rally (WRC): which day of the rally's itinerary the stage runs on, named as the organiser's schedule names it (Thursday to Sunday, local time); null for other series, and on sessions saved before 2026-12-12 and not read again since. Since 2026-12-12."
+          },
+          "raceFormat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RaceFormat"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "NASCAR races: how the race runs (stages, playoff race, pole, restrictor plates, purse). Null for non-NASCAR sessions and series, and for sessions saved earlier than 2026-12-12 and not re-read. Since 2026-12-12."
+          },
           "parts": {
             "type": "array",
             "items": {
@@ -53323,6 +53952,8 @@
           "safetyCar",
           "winner",
           "stats",
+          "rallyDay",
+          "raceFormat",
           "parts"
         ],
         "additionalProperties": false
@@ -61657,9 +62288,9 @@
           "drivers": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TeamRef"
+              "$ref": "#/components/schemas/MotorsportDriverRef"
             },
-            "description": "On a constructor: its drivers, in the source's order; each `id` opens that driver's own profile at /v2/teams/{id}. [] on a driver, or when the source lists none. Available since 2026-11-21."
+            "description": "The drivers a constructor has, as the source lists them (each one a TeamRef for /v2/teams/{id}; it also carries his race number from 2026-12-12). An empty list for a driver, or when the source names no drivers. Since 2026-11-21."
           }
         },
         "required": [
@@ -61669,6 +62300,90 @@
           "chassis",
           "engine",
           "drivers"
+        ],
+        "additionalProperties": false
+      },
+      "MotorsportDriverRef": {
+        "type": "object",
+        "description": "A driver listed under a constructor: a TeamRef (/v2/teams/{id}) with his race number.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Team id issued by DataSportsAPI.",
+            "maximum": 9007199254740991,
+            "exclusiveMinimum": 0
+          },
+          "name": {
+            "type": "string",
+            "description": "Team name. In individual sports (tennis, table tennis, darts, MMA, …) a competitor counts as a team: the player, or the pair in doubles."
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "URL slug."
+          },
+          "shortName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Abbreviated display name if the source supplies one."
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Scoreboard abbreviation of 1–4 characters (e.g. \"ARS\", \"LA\"); made up in individual sports."
+          },
+          "image": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Logo served from our CDN, or null for a team without an image."
+          },
+          "racingNumber": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The driver's number in the constructor's list (for example 93); null if the source has none, and for teams saved before 2026-12-12 until a refresh. Since 2026-12-12."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "shortName",
+          "code",
+          "image",
+          "racingNumber"
         ],
         "additionalProperties": false
       },
@@ -61901,6 +62616,20 @@
             ],
             "description": "Length of the race from the green flag to the chequered flag. Unit: seconds.",
             "unit": "seconds"
+          },
+          "distanceCompletedMeters": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Distance actually driven, in metres (the source reports miles, converted): exceeds the planned RaceSession.distanceMeters when overtime was needed, falls short when the race ended early. Null if the source gives no figure, and on sessions saved before 2026-12-12 that were not read again. Since 2026-12-12. Unit: meters.",
+            "unit": "meters"
           }
         },
         "required": [
@@ -61908,7 +62637,80 @@
           "leadChanges",
           "cautions",
           "cautionLaps",
-          "durationSeconds"
+          "durationSeconds",
+          "distanceCompletedMeters"
+        ],
+        "additionalProperties": false
+      },
+      "RaceFormat": {
+        "type": "object",
+        "description": "How a NASCAR race is run (since 2026-12-12).",
+        "properties": {
+          "stageCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Number of stages ending with points ahead of the last stage (typically two; the 600-mile race has three; none for heat races, qualifying duels and exhibitions)."
+          },
+          "playoffRace": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True for a race in the series' playoffs (the Chase)."
+          },
+          "poleAwarded": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True if qualifying decided the pole; false if the starting order came from elsewhere (a cancelled qualifying and the rulebook, heat races, qualifying duels)."
+          },
+          "restrictorPlate": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True when the cars ran restrictor plates (tapered spacers that cut engine power): the superspeedways."
+          },
+          "purseUsd": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Prize money for the race in US dollars; null if the source has no figure (every 2026 race has come as 0 so far)."
+          }
+        },
+        "required": [
+          "stageCount",
+          "playoffRace",
+          "poleAwarded",
+          "restrictorPlate",
+          "purseUsd"
         ],
         "additionalProperties": false
       },
@@ -63730,7 +64532,19 @@
           },
           "ballFrames": {
             "type": "integer",
-            "description": "Count of ball frames recorded so far (see GET /v2/fixtures/{id}/tracking/ball): about 14 per minute of football play, about one per tennis shot. They are captured live only, so a frame missed during play never turns up later.",
+            "description": "Ball frames recorded (GET /v2/fixtures/{id}/tracking/ball): in football around 14 per minute of play, in tennis around one per shot, and in basketball the scout's ball spots, a few seconds apart, for matches where the scout marks the ball (since 2026-12-11). Live only: whatever was not captured live is lost.",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "scoutSpots": {
+            "type": "integer",
+            "description": "Scout spot sets recorded (GET /v2/fixtures/{id}/tracking/spots): ice hockey puck positions from the scout, a new set every one or two seconds of play where the scout marks the puck (since 2026-12-11). Live only. 0 elsewhere.",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "rallyEvents": {
+            "type": "integer",
+            "description": "Rally events recorded (GET /v2/fixtures/{id}/tracking/rally): table tennis serves, bounces, nets, lets and rally ends with both players' positions, about one a second of play, for matches whose tracker draws rallies (since 2026-12-12). Live only. 0 elsewhere.",
             "minimum": 0,
             "maximum": 9007199254740991
           },
@@ -63755,6 +64569,8 @@
           "complete",
           "startedAt",
           "ballFrames",
+          "scoutSpots",
+          "rallyEvents",
           "events",
           "timelineEvents"
         ],
@@ -63793,7 +64609,7 @@
       },
       "BallFrame": {
         "type": "object",
-        "description": "One position from the live ball track (tennis and football).",
+        "description": "One ball position. Football and tennis: a point on the live ball track. Basketball (since 2026-12-11): a scout spot, the place where the source's scout most recently marked the ball, with its own timestamp; spots come a few seconds apart during play (no continuous track, and nothing while play is paused), only for matches whose scout marks the ball (KBL, for one). They use the same court frame as the timeline and tracked events: 0–100, home shooting towards x = 100 in every period, y running as in those.",
         "properties": {
           "at": {
             "type": "string",
@@ -63810,7 +64626,7 @@
                 "type": "null"
               }
             ],
-            "description": "Position along the pitch or court in the fixture’s frame (0–100 in football, millimetres in tennis); null when no position came from the source."
+            "description": "Position along the pitch or court in the fixture's frame (0–100 in football and basketball, millimetres in tennis); null when no position came from the source."
           },
           "y": {
             "anyOf": [
@@ -63822,12 +64638,203 @@
               }
             ],
             "description": "Position across it, in the same frame. In football it runs the same way as the tracked events’ position.y (since 2026-11-13)."
+          },
+          "side": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Side"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Basketball scout spots: the team the scout assigned the ball to (since 2026-12-12). Null on older spots, if the source gives no team, and for other sports."
           }
         },
         "required": [
           "at",
           "x",
+          "y",
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "ScoutSpot": {
+        "type": "object",
+        "description": "One puck spot inside a ScoutSpots set.",
+        "properties": {
+          "x": {
+            "type": "number",
+            "description": "Position down the rink, 0–100 (see TrackingCoordinates rink: the home side attacks towards x = 100 in all periods)."
+          },
+          "y": {
+            "type": "number",
+            "description": "Across the rink, 0–100."
+          },
+          "side": {
+            "$ref": "#/components/schemas/Side",
+            "description": "The side the scout gave the puck to."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "ScoutSpots": {
+        "type": "object",
+        "description": "Ice hockey (since 2026-12-11): the scout's recent puck positions as one set, as the source's live tracker draws them: at most 4, freshest first, each tagged with the side holding the puck. Every second or two of play a new set replaces the last. It is not a track: only the set has a time (at), the spots have none, so do not interpolate between them.",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the source last changed the set, to the whole second. Spots in the set carry no time of their own.",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "spots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScoutSpot"
+            },
+            "description": "Latest puck spots from the scout, freshest first, at most 4."
+          }
+        },
+        "required": [
+          "at",
+          "spots"
+        ],
+        "additionalProperties": false
+      },
+      "RallyBall": {
+        "type": "object",
+        "description": "Ball position in the table's frame (the home player's end is x = 0 in all games).",
+        "properties": {
+          "x": {
+            "type": "number",
+            "description": "Along the table, in centimetres from the home player's end (0–274; the net sits at 137)."
+          },
+          "y": {
+            "type": "number",
+            "description": "Across the table, in centimetres (0–152.5), measured from the home player's left as he faces the net."
+          },
+          "z": {
+            "type": "number",
+            "description": "Height above the table in centimetres (0 on a bounce)."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ],
+        "additionalProperties": false
+      },
+      "RallyPlayer": {
+        "type": "object",
+        "description": "Where a player stood, in the table's frame.",
+        "properties": {
+          "x": {
+            "type": "number",
+            "description": "Position along the table in centimetres from the home end; negative values lie behind the home end and values over 274 behind the away end."
+          },
+          "y": {
+            "type": "number",
+            "description": "Across the table, centimetres, in the ball's frame (it can fall outside 0–152.5)."
+          }
+        },
+        "required": [
+          "x",
           "y"
+        ],
+        "additionalProperties": false
+      },
+      "RallyEvent": {
+        "type": "object",
+        "description": "Table tennis (since 2026-12-12): one step in a rally, the way the source's live tracker draws it — serve, bounce on the table, net, let, or end of the rally — together with where both players stood. Expect about one per second of play, for matches whose tracker draws rallies (Czech Liga Pro and WTT, for example). Home is always at x = 0, whichever end the player really plays from.",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Stable key of the event inside the fixture."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it happened, to the millisecond.",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "type": {
+            "$ref": "#/components/schemas/RallyEventType",
+            "description": "What happened."
+          },
+          "game": {
+            "type": "integer",
+            "description": "Which game (1, 2, …).",
+            "maximum": 9007199254740991,
+            "exclusiveMinimum": 0
+          },
+          "rally": {
+            "type": "integer",
+            "description": "The rally's number inside the game as the source counts; all events of one rally share it.",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "side": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Side"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "serve and let: the server; null otherwise."
+          },
+          "ball": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RallyBall"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "bounce and net: where the ball was; null otherwise."
+          },
+          "home": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RallyPlayer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Home player's position, or null if the source gave none."
+          },
+          "away": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RallyPlayer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Away player's position, or null if the source gave none."
+          }
+        },
+        "required": [
+          "key",
+          "at",
+          "type",
+          "game",
+          "rally",
+          "side",
+          "ball",
+          "home",
+          "away"
         ],
         "additionalProperties": false
       },
@@ -64076,6 +65083,17 @@
               }
             ],
             "description": "Tennis violation and penalty rows: the rule that was broken (since 2026-12-04); on a penalty row, `outcome` holds the sanction. Null on every other event."
+          },
+          "fault": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TennisFault"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tennis fault rows: the serve and the call made (net, footFault, other); null on every other event. Since 2026-12-12."
           }
         },
         "required": [
@@ -64100,7 +65118,8 @@
           "gameScore",
           "pointOutcome",
           "shots",
-          "violation"
+          "violation",
+          "fault"
         ],
         "additionalProperties": false
       },
@@ -64318,7 +65337,7 @@
                 "type": "null"
               }
             ],
-            "description": "Name of the player involved (the scorer of a goal), with the first name first, if the source gives a name."
+            "description": "Name of the player involved, first name first, when the source gives one: the scorer on a goal and, since 2026-12-12 in basketball, also the blocker, the fouler or the stealer on a block, foul or steal."
           },
           "playerId": {
             "anyOf": [
@@ -64447,6 +65466,17 @@
               }
             ],
             "description": "Basketball: the free-throw trip (since 2026-12-10) — `awarded` on a freeThrowsAwarded event, after which each free throw carries “number of awarded”. Other events, and a free throw whose award is missing from the timeline, read null."
+          },
+          "basketball": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimelineBasketball"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Basketball only: the rebound side, foul kind, turnover cause, review result and player position (since 2026-12-12). Null for other sports, and for basketball events that have none of these."
           }
         },
         "required": [
@@ -64470,7 +65500,8 @@
           "tableTennis",
           "americanFootball",
           "baseball",
-          "freeThrow"
+          "freeThrow",
+          "basketball"
         ],
         "additionalProperties": false
       },
@@ -65052,6 +66083,75 @@
         ],
         "additionalProperties": false
       },
+      "TimelineBasketball": {
+        "type": "object",
+        "description": "Extra basketball detail on a timeline event (since 2026-12-12): rebound side, foul kind, turnover cause, video-review result and player position. Any field that does not fit the event is null, and the object itself is null for events with none.",
+        "properties": {
+          "rebound": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BasketballRebound"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a rebound: offensive or defensive; null if the source is silent (leagues lacking the detail send “Unknown”)."
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a foul, its kind (personal, shooting, offensive, technical, flagrant …); for a turnoverBasket, its cause (badPass, lostBall, outOfBounds, shotClockViolation …); both camelCase. Null if the source names none. Further values may appear."
+          },
+          "reasonName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The source's English wording of reason (“Shooting”, “Bad pass”); null together with it."
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BasketballReviewOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For the end of a videoReview (named “Video review over”): the review's verdict; null if the source is silent."
+          },
+          "playerPosition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Position of the player in the event, in the source's abbreviation (“C”, “PG”, “SF”), or null."
+          }
+        },
+        "required": [
+          "rebound",
+          "reason",
+          "reasonName",
+          "review",
+          "playerPosition"
+        ],
+        "additionalProperties": false
+      },
       "BaseballBases": {
         "type": "object",
         "description": "The three bases and whether a runner stands on each.",
@@ -65136,6 +66236,24 @@
               "$ref": "#/components/schemas/TimelineEvent"
             },
             "description": "Since 2026-11-13: the latest timeline events, at most 100, oldest first, in basketball, ice hockey and darts, since 2026-11-23 in football and tennis, since 2026-11-24 in table tennis and American football, and since 2026-11-27 in baseball; an empty list when the match has no timeline."
+          },
+          "spots": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScoutSpots"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ice hockey: the latest scout spot set (since 2026-12-11), or null when there is none; each scoutSpots frame overwrites it."
+          },
+          "rally": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RallyEvent"
+            },
+            "description": "Table tennis: the newest rally events (up to 100), oldest first (since 2026-12-12); [] without any. rallyEvent frames add, replace or drop by key."
           }
         },
         "required": [
@@ -65143,7 +66261,9 @@
           "tracking",
           "ball",
           "events",
-          "timeline"
+          "timeline",
+          "spots",
+          "rally"
         ],
         "additionalProperties": false
       },
@@ -65664,6 +66784,58 @@
         ],
         "additionalProperties": false
       },
+      "WsGames": {
+        "type": "object",
+        "description": "On the fixture:{id} channel of an esports fixture (since 2026-12-12), sent when the games (maps) list differs from the last one: a map begins or finishes, a map's score (rounds, kills) moves, or the source supplies a finished map's half scores and opening side (typically 20–35 minutes after the map). The frame holds the entire list, the same as GET /v2/fixtures/{id}/games. The server refreshes it every 10 s while the series is live and watched, after each finished map until the source completes it, and whenever a REST read saves a fresh copy. Fetch GET /v2/fixtures/{id}/games before the first frame.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "games"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "integer",
+            "description": "One more than the previous seq on this channel (shared with the channel's deltas).",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "ts": {
+            "type": "integer",
+            "description": "Server timestamp in Unix milliseconds.",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "id": {
+            "type": "integer",
+            "description": "Fixture id assigned by DataSportsAPI.",
+            "maximum": 9007199254740991,
+            "exclusiveMinimum": 0
+          },
+          "sport": {
+            "type": "string",
+            "description": "Slug of the fixture's sport (esports)."
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EsportsGame"
+            },
+            "description": "Entire games list in the format of GET /v2/fixtures/{id}/games; swap out your copy."
+          }
+        },
+        "required": [
+          "type",
+          "channel",
+          "seq",
+          "ts",
+          "id",
+          "sport",
+          "games"
+        ],
+        "additionalProperties": false
+      },
       "WsMomentum": {
         "type": "object",
         "description": "On fixture:{id} channels for football fixtures in play: the momentum graph has changed. The frame holds the complete object as returned by GET /v2/fixtures/{id}/momentum; with one point per minute, expect roughly one frame a minute. While anyone is subscribed the server checks every 10 s (since 2026-11-20), and once more after full time, and only sends a frame if something changed.",
@@ -66044,7 +67216,7 @@
           },
           "frame": {
             "$ref": "#/components/schemas/BallFrame",
-            "description": "The new position of the ball (football, tennis)."
+            "description": "One ball position: football and tennis, a point on the live ball track; basketball (since 2026-12-11), a scout spot with its own timestamp, a few seconds apart in play (none while play is paused), only where the scout marks the ball (KBL, for one), in the court frame shared with the timeline (0–100, home shoots towards x = 100 each period)."
           }
         },
         "required": [
@@ -66172,6 +67344,141 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/TimelineEvent"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For upsert, the event; null for remove."
+          }
+        },
+        "required": [
+          "type",
+          "channel",
+          "seq",
+          "ts",
+          "id",
+          "sport",
+          "op",
+          "key",
+          "event"
+        ],
+        "additionalProperties": false
+      },
+      "WsScoutSpots": {
+        "type": "object",
+        "description": "On tracking:{fixtureId} (since 2026-12-11): ice hockey, a fresh set of the scout's recent puck spots, sent roughly a second after the source updates it. Overwrite the snapshot's spots with it.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "scoutSpots"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "integer",
+            "description": "One more than the previous seq on this channel.",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "ts": {
+            "type": "integer",
+            "description": "Server timestamp in Unix milliseconds.",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "id": {
+            "type": "integer",
+            "description": "Fixture id assigned by DataSportsAPI.",
+            "maximum": 9007199254740991,
+            "exclusiveMinimum": 0
+          },
+          "sport": {
+            "type": "string",
+            "enum": [
+              "football",
+              "tennis",
+              "basketball",
+              "ice-hockey",
+              "darts",
+              "table-tennis",
+              "american-football",
+              "baseball"
+            ],
+            "description": "Slug of the fixture's sport."
+          },
+          "spots": {
+            "$ref": "#/components/schemas/ScoutSpots",
+            "description": "The new set: at most 4 puck spots, freshest first, each naming the side holding the puck; only the set carries a time. Not a track, so no interpolation between spots."
+          }
+        },
+        "required": [
+          "type",
+          "channel",
+          "seq",
+          "ts",
+          "id",
+          "sport",
+          "spots"
+        ],
+        "additionalProperties": false
+      },
+      "WsRallyEvent": {
+        "type": "object",
+        "description": "On tracking:{fixtureId} (since 2026-12-12): table tennis, one rally event arriving around 3 seconds after it occurred (the source's own lag). Upsert inserts it or overwrites your event with that key (the source amends a point, and a serve sent ahead of its rally's first bounce can flip ends once that bounce shows them); remove means the source withdrew it. Keep the snapshot's rally and apply each frame by key.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "rallyEvent"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "integer",
+            "description": "One more than the previous seq on this channel.",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "ts": {
+            "type": "integer",
+            "description": "Server timestamp in Unix milliseconds.",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "id": {
+            "type": "integer",
+            "description": "Fixture id assigned by DataSportsAPI.",
+            "maximum": 9007199254740991,
+            "exclusiveMinimum": 0
+          },
+          "sport": {
+            "type": "string",
+            "enum": [
+              "football",
+              "tennis",
+              "basketball",
+              "ice-hockey",
+              "darts",
+              "table-tennis",
+              "american-football",
+              "baseball"
+            ],
+            "description": "Slug of the fixture's sport."
+          },
+          "op": {
+            "$ref": "#/components/schemas/RallyOp",
+            "description": "What this frame does to your stored rally events."
+          },
+          "key": {
+            "type": "string",
+            "description": "Key of the event (RallyEvent.key) to insert, overwrite or delete."
+          },
+          "event": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RallyEvent"
               },
               {
                 "type": "null"
@@ -66987,6 +68294,7 @@
           "onePoint",
           "twoPoints",
           "threePoints",
+          "fourPoints",
           "try",
           "touchdown",
           "extraPoint",
@@ -67028,6 +68336,7 @@
           "onePoint": "goal (basketball): a made free throw.",
           "twoPoints": "goal: a 2-point field goal in basketball, or a conversion in rugby.",
           "threePoints": "goal: a 3-pointer in basketball, or a penalty goal or drop goal in rugby. The incident itself cannot tell those two rugby kicks apart; the per-player figures of /lineups can, through the scorer’s `penaltyGoals` and `dropGoals`, and /statistics holds each team’s count of both.",
+          "fourPoints": "goal (basketball): a basket worth four points, shot from beyond the extra line that certain leagues mark (the PBA). Since 2026-12-12.",
           "try": "goal (rugby): try scored.",
           "touchdown": "goal (American football): touchdown scored.",
           "extraPoint": "goal (American football): extra point converted.",
@@ -67144,6 +68453,7 @@
           "cross",
           "throwIn",
           "freeKick",
+          "cornerKick",
           "carry",
           "touch",
           "tackle",
@@ -67163,6 +68473,7 @@
           "cross": "A cross; `endPosition` marks where it arrived.",
           "throwIn": "A throw-in; `endPosition` marks where it landed. Available since 2026-10-25.",
           "freeKick": "A free kick that fed into the move; `endPosition` marks where it arrived. Available since 2026-11-09.",
+          "cornerKick": "A corner taken to start or continue the move; `endPosition` is where the ball landed. Since 2026-12-12.",
           "carry": "The player ran with the ball (ball-movement in the source), without an `endPosition`. Available since 2026-10-25.",
           "touch": "A block, deflection, goalkeeper’s parry or similar touch that kept the move going (ball-touch in the source, and its block since 2026-11-23, which was other until then). Available since 2026-10-25.",
           "tackle": "A ball-winning tackle from which the move begins or continues. Available since 2026-11-09.",
@@ -68903,6 +70214,46 @@
           "teams": "Championship for teams (constructors)."
         }
       },
+      "OvalTrackType": {
+        "type": "string",
+        "enum": [
+          "shortTrack",
+          "intermediate",
+          "superspeedway",
+          "roadCourse",
+          "other"
+        ],
+        "description": "The kind of track a NASCAR race runs on.",
+        "x-enumDescriptions": {
+          "shortTrack": "Short oval below a mile in length, or a stadium-style track (Martinsville, Bristol, Bowman Gray).",
+          "intermediate": "An intermediate oval of about 1 to 2 miles (Charlotte, Kansas, Las Vegas).",
+          "superspeedway": "A superspeedway: a long, steeply banked oval where cars race in packs (Daytona, Talladega).",
+          "roadCourse": "A road-course or street circuit mixing left and right corners (Circuit of the Americas, Watkins Glen).",
+          "other": "A track type not listed here."
+        }
+      },
+      "Weekday": {
+        "type": "string",
+        "enum": [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday"
+        ],
+        "description": "A day of the week.",
+        "x-enumDescriptions": {
+          "monday": "Monday.",
+          "tuesday": "Tuesday.",
+          "wednesday": "Wednesday.",
+          "thursday": "Thursday.",
+          "friday": "Friday.",
+          "saturday": "Saturday.",
+          "sunday": "Sunday."
+        }
+      },
       "FielderRole": {
         "type": "string",
         "enum": [
@@ -69117,6 +70468,26 @@
           "none": "Darts (since 2026-11-13) and table tennis (since 2026-11-24): there are no positions at all, so every position is null. A dart tells you which bed it hit instead (TimelineEvent.darts), and a table tennis point the score it left (TimelineEvent.tableTennis)."
         }
       },
+      "RallyEventType": {
+        "type": "string",
+        "enum": [
+          "serve",
+          "stroke",
+          "bounce",
+          "net",
+          "let",
+          "point"
+        ],
+        "description": "What happened in a table tennis rally step.",
+        "x-enumDescriptions": {
+          "serve": "A serve: side = the server. It opens a rally.",
+          "stroke": "A player hit the ball (the source sends few; most strokes sit between two bounces on opposite halves).",
+          "bounce": "A bounce on the table surface, at the ball position (height 0).",
+          "net": "The ball touched the net; ball holds its last bounce position as the source reports it.",
+          "let": "A let; side is the server, and the rally gets played again.",
+          "point": "Rally over; the winner appears in the timeline's point event. The source sends one correction to it afterwards."
+        }
+      },
       "DartsRing": {
         "type": "string",
         "enum": [
@@ -69257,6 +70628,30 @@
           "scorer": "Scored, as on a safety."
         }
       },
+      "BasketballRebound": {
+        "type": "string",
+        "enum": [
+          "offensive",
+          "defensive"
+        ],
+        "description": "At which basket a basketball rebound was taken.",
+        "x-enumDescriptions": {
+          "offensive": "Taken under the hoop the rebounder’s team shoots at: the shooters got the ball back.",
+          "defensive": "Taken under the hoop the rebounder’s team guards: the defence won the ball."
+        }
+      },
+      "BasketballReviewOutcome": {
+        "type": "string",
+        "enum": [
+          "callStands",
+          "callOverturned"
+        ],
+        "description": "What a basketball video review decided.",
+        "x-enumDescriptions": {
+          "callStands": "The referees' call on the court stands.",
+          "callOverturned": "The referees' call on the court is overturned."
+        }
+      },
       "TimelineOp": {
         "type": "string",
         "enum": [
@@ -69267,6 +70662,18 @@
         "x-enumDescriptions": {
           "upsert": "Insert the event, or overwrite the one you already hold under that key, because the source corrected it or because its position was flipped into the home → x = 100 frame after more shots of that period came in.",
           "remove": "Delete the event with this key, because the source took it back (a goal that was chalked off, a shot logged twice)."
+        }
+      },
+      "RallyOp": {
+        "type": "string",
+        "enum": [
+          "upsert",
+          "remove"
+        ],
+        "description": "The action a rally frame asks for on your stored rally events.",
+        "x-enumDescriptions": {
+          "upsert": "Insert the event, or overwrite your stored copy with that key (the source changed it, or the rally’s first bounce settled which ends the players were at).",
+          "remove": "Drop the event under this key: the source withdrew it."
         }
       },
       "BaseballHalf": {
