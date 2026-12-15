@@ -1,7 +1,7 @@
 # DataSportsAPI · OpenAPI description
 
 The OpenAPI 3.1 description of [DataSportsAPI](https://datasportsapi.com), a
-real-time sports data API for 25 sports: every `/v2` endpoint with its
+real-time sports data API for 26 sports: every `/v2` endpoint with its
 parameters, responses and schemas.
 
 > **Live.** The API answers today: start a 3-day free trial (100 requests in total,
