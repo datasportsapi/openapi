@@ -767,7 +767,7 @@
           "livescores"
         ],
         "summary": "Live wire",
-        "description": "Recent moments from the livescores channel, newest first, reaching back 7 days: score changes of any kind (goals, baskets, sets and runs, including corrections that lowered a score, which carry `correction: true` since 2026-12-07), red cards, kick-offs, period starts, breaks, final whistles and the removal of a fixture the source deleted (kind `removed`, since 2026-12-14). Every moment carries the score and status as they stood just after it, plus the ids and names of both sides, which is enough to fill a ticker before the WebSocket has delivered anything, or to show a client what happened while it was away for longer than replay covers. Each moment has exactly one kind, the first that fits in the order score, redCard, finished, break, kickoff, period; a removal is a moment of its own. Each moment is stored once: one that repeats the fixture’s previous moment exactly is skipped, though a red card is always kept (since 2026-11-29). Available since 2026-11-16.\n\n**Note:** Nothing older than 7 days is kept. The moments are recorded from the same changes the livescores channel publishes, as we publish them, and at is that publication time. To combine them with live deltas, match on fixtureId + kind + score.\n\n**Plans:** Business and up; other plans receive 403 endpoint_not_in_plan.",
+        "description": "Recent moments from the livescores channel, newest first, reaching back 7 days: score changes of any kind (goals, baskets, sets and runs, including corrections that lowered a score, which carry `correction: true` since 2026-12-07), red cards, kick-offs, period starts, breaks, final whistles and the removal of a fixture the source deleted (kind `removed`, since 2026-12-14). Every moment carries the score and status as they stood just after it, plus the ids and names of both sides, which is enough to fill a ticker before the WebSocket has delivered anything, or to show a client what happened while it was away for longer than replay covers. Each moment has exactly one kind, the first that fits in the order score, redCard, finished, break, kickoff, period; a removal is a moment of its own. Each moment is stored once: one that repeats the fixture’s previous moment exactly is skipped, though a red card is always kept (since 2026-11-29). Late corrections of a finished result, no matter how much later, also become score moments as soon as we publish them (since 2026-12-19). Available since 2026-11-16.\n\n**Note:** Nothing older than 7 days is kept. The moments are recorded from the same changes the livescores channel publishes, as we publish them, and at is that publication time. To combine them with live deltas, match on fixtureId + kind + score.\n\n**Plans:** Business and up; other plans receive 403 endpoint_not_in_plan.",
         "x-plans": [
           "business",
           "enterprise"
@@ -2269,7 +2269,7 @@
           "fixtures"
         ],
         "summary": "Changed fixtures",
-        "description": "Lists the matches whose result moved after a moment you give: a new score, a status change (type or code), a different winner or result note. That covers goals, fresh periods, finals, postponements and any correction made after the final, however late. A fixture the source deleted is not in `data`: it is listed in `meta.removed` instead, at its place in the walk (since 2026-12-14). The oldest change comes first and every fixture carries its `updatedAt`. Available since 2026-12-10.\n\n**Note:** Built for clients that keep results in their own store without a socket: poll with the newest `updatedAt` you hold as `since`. A re-read that touches none of the result fields adds nothing to the list. The last 2 seconds are held back until the next poll, so polling from your newest `updatedAt` cannot miss a change. Keep following `meta.nextCursor` until `hasNextPage` is false. meta.removed holds a RemovedFixture (id, removedAt, reason) for each fixture the source deleted: drop it from your store, since GET /v2/fixtures/{id} now answers 404 for it. If the source restores it, it comes back as a fixture in data at its next change. The list is always present and empty when nothing was removed.\n\n**Plans:** Every plan, Free included.",
+        "description": "Lists the matches whose result moved after a moment you give: a new score, a status change (type or code), a different winner or result note. That covers goals, fresh periods, finals, postponements and any correction made after the final, however late. Keep stored results right by asking again from the largest `updatedAt` you have saved, whether or not a socket is open: the list channels (livescores, sport:{slug}, league:{id}, team:{id}) drop a fixture once it finishes, so a result corrected more than 30 minutes after the finish reaches you here and not there. A fixture the source deleted is not in `data`: it is listed in `meta.removed` instead, at its place in the walk (since 2026-12-14). The oldest change comes first and every fixture carries its `updatedAt`. Available since 2026-12-10.\n\n**Note:** Built for clients that keep results in their own store without a socket: poll with the newest `updatedAt` you hold as `since`. A re-read that touches none of the result fields adds nothing to the list. The last 2 seconds are held back until the next poll, so polling from your newest `updatedAt` cannot miss a change. Keep following `meta.nextCursor` until `hasNextPage` is false. meta.removed holds a RemovedFixture (id, removedAt, reason) for each fixture the source deleted: drop it from your store, since GET /v2/fixtures/{id} now answers 404 for it. If the source restores it, it comes back as a fixture in data at its next change. The list is always present and empty when nothing was removed.\n\n**Plans:** Every plan, Free included.",
         "x-plans": [
           "free",
           "starter",
@@ -5438,7 +5438,8 @@
             "required": false,
             "description": "basketball only, in place of team: a player id, to get that one player’s shots, each with the quarter it was taken in (period)",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "minimum": 1
             }
           }
         ],
@@ -5476,6 +5477,9 @@
                         },
                         "team": {
                           "type": "string"
+                        },
+                        "player": {
+                          "type": "integer"
                         },
                         "media": {
                           "anyOf": [
@@ -7173,6 +7177,9 @@
                       "type": "object",
                       "description": "count",
                       "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
                         "media": {
                           "anyOf": [
                             {
@@ -10698,6 +10705,9 @@
                         "hasNextPage": {
                           "type": "boolean"
                         },
+                        "discipline": {
+                          "type": "string"
+                        },
                         "media": {
                           "anyOf": [
                             {
@@ -10902,6 +10912,12 @@
                         "count": {
                           "type": "integer"
                         },
+                        "supportStaff": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/SupportStaffMember"
+                          }
+                        },
                         "media": {
                           "anyOf": [
                             {
@@ -11103,6 +11119,9 @@
                       "type": "object",
                       "description": "count",
                       "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
                         "media": {
                           "anyOf": [
                             {
@@ -11306,6 +11325,9 @@
                         },
                         "departureCount": {
                           "type": "integer"
+                        },
+                        "historyFrom": {
+                          "type": "string"
                         },
                         "media": {
                           "anyOf": [
@@ -12435,6 +12457,9 @@
                       "type": "object",
                       "description": "count",
                       "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
                         "media": {
                           "anyOf": [
                             {
@@ -15437,6 +15462,12 @@
                       "type": "object",
                       "description": "count, and historyFrom if your plan caused older matches to be dropped",
                       "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
+                        "historyFrom": {
+                          "type": "string"
+                        },
                         "media": {
                           "anyOf": [
                             {
@@ -15638,6 +15669,9 @@
                       "type": "object",
                       "description": "count",
                       "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
                         "media": {
                           "anyOf": [
                             {
@@ -15839,6 +15873,9 @@
                       "type": "object",
                       "description": "count",
                       "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
                         "media": {
                           "anyOf": [
                             {
@@ -16040,6 +16077,9 @@
                       "type": "object",
                       "description": "count",
                       "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
                         "media": {
                           "anyOf": [
                             {
@@ -16441,6 +16481,9 @@
                         "count": {
                           "type": "integer"
                         },
+                        "historyFrom": {
+                          "type": "string"
+                        },
                         "media": {
                           "anyOf": [
                             {
@@ -16777,6 +16820,9 @@
                         },
                         "hasNextPage": {
                           "type": "boolean"
+                        },
+                        "historyFrom": {
+                          "type": "string"
                         },
                         "media": {
                           "anyOf": [
@@ -19704,6 +19750,12 @@
                       "type": "object",
                       "description": "count (lines), and historyFrom if your plan caused older lines to be dropped",
                       "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
+                        "historyFrom": {
+                          "type": "string"
+                        },
                         "media": {
                           "anyOf": [
                             {
@@ -19905,6 +19957,9 @@
                       "type": "object",
                       "description": "count",
                       "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
                         "media": {
                           "anyOf": [
                             {
@@ -24062,6 +24117,9 @@
                         },
                         "hasNextPage": {
                           "type": "boolean"
+                        },
+                        "historyFrom": {
+                          "type": "string"
                         },
                         "media": {
                           "anyOf": [
@@ -33588,6 +33646,9 @@
                         "count": {
                           "type": "integer"
                         },
+                        "historyFrom": {
+                          "type": "string"
+                        },
                         "media": {
                           "anyOf": [
                             {
@@ -35960,7 +36021,8 @@
             "required": true,
             "description": "season id, as listed by /v2/leagues/{id}/seasons",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "minimum": 1
             }
           }
         ],
@@ -35990,6 +36052,12 @@
                       "type": "object",
                       "description": "season, count (number of markets)",
                       "properties": {
+                        "season": {
+                          "type": "integer"
+                        },
+                        "count": {
+                          "type": "integer"
+                        },
                         "media": {
                           "anyOf": [
                             {
@@ -74353,7 +74421,7 @@
       },
       "WsDelta": {
         "type": "object",
-        "description": "Sent when a single fixture changes. On the four list channels (livescores, sport:{slug}, league:{id}, team:{id}), every delta concerns a fixture the channel already sent you, either in its snapshot or as a `fixture` frame, and a fixture that drops out of the channel (finished, canceled) receives one final delta reporting that. Deltas cover both live-feed updates and the corrections a board refresh produces. Since 2026-12-07 a step backwards (a score that goes DOWN, an earlier period, a finished match in play again) waits for a second look: about a second after it comes in, the event is read again, and only if that read agrees (a goal disallowed, a basket corrected) is the delta sent, roughly a second later than it used to be; if the read disagrees, or the source reverts first, you get nothing. A match that goes back twice inside 10 minutes to a state it had already left (same scores on both sides, same period) counts as flapping: none of those returns is sent until it has stayed quiet for 10 minutes. Rising scores and periods that move on are sent at once. REST, webhooks and the livescores and fixture:{id} deltas apply the same check. A REST refetch of /fixtures/{id} may still be a few seconds ahead, so resync from time to time if you need exact values.",
+        "description": "Sent when a single fixture changes. On the four list channels (livescores, sport:{slug}, league:{id}, team:{id}), every delta concerns a fixture the channel already sent you, either in its snapshot or as a `fixture` frame, and a fixture that drops out of the channel (finished, canceled) receives a delta reporting that, and figures that settle up to 30 minutes after the finish (the score, the winner, per-period numbers; a last point can land right after the match reads as ended) arrive as one more delta on those channels. Anything corrected after that window never comes through them, since the fixture is gone from the set: read it on `fixture:{id}`, in the live wire, through fixture.score / fixture.status webhooks, or by polling `GET /v2/fixtures/changed`. Deltas cover both live-feed updates and the corrections a board refresh produces. Since 2026-12-07 a step backwards (a score that goes DOWN, an earlier period, a finished match in play again) waits for a second look: about a second after it comes in, the event is read again, and only if that read agrees (a goal disallowed, a basket corrected) is the delta sent, roughly a second later than it used to be; if the read disagrees, or the source reverts first, you get nothing. A match that goes back twice inside 10 minutes to a state it had already left (same scores on both sides, same period) counts as flapping: none of those returns is sent until it has stayed quiet for 10 minutes. Rising scores and periods that move on are sent at once. REST, webhooks and the livescores and fixture:{id} deltas apply the same check. A REST refetch of /fixtures/{id} may still be a few seconds ahead, so resync from time to time if you need exact values.",
         "properties": {
           "type": {
             "type": "string",
